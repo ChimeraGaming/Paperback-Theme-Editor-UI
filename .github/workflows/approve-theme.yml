@@ -1,0 +1,32 @@
+name: Approve community theme
+on:
+  issue_comment:
+    types: [created]
+permissions:
+  contents: read
+concurrency:
+  group: community-theme-approvals
+  cancel-in-progress: false
+jobs:
+  approve:
+    if: >-
+      github.repository == 'ChimeraGaming/Paperback-Theme-Editor-UI' &&
+      github.event.comment.user.login == 'ChimeraGaming' &&
+      github.event.sender.login == 'ChimeraGaming' &&
+      !github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/approve-theme ')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pages: write
+    steps:
+      - name: Read trusted repository code
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Validate and add reviewed theme
+        run: node scripts/approve-theme.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

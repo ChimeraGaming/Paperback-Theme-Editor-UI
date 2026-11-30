@@ -1,3 +1,5 @@
+import { apiRoot, parseSubmission } from './submissions.js';
+import { preparePreset } from './presets.js';
 import { roles, modes, parseTheme, colorHex, setHex, setAlpha, colorCss } from './theme.js';
 import { previewMarkup } from './preview.js';
 import { devices, fitDevice, tabletComparisonScale } from './devices.js';
@@ -78,10 +80,10 @@ function buildFields() {
       <div class="color-inputs">
         <label><span>Pick<span class="visually-hidden"> ${label}</span></span><input type="color" id="pick-${key}" aria-describedby="help-${key}"></label>
         <label for="hex-${key}">Hex<span class="visually-hidden"> ${label}</span><input class="hex-input" id="hex-${key}" spellcheck="false" autocomplete="off" maxlength="7" aria-describedby="help-${key} error-${key}"></label>
-        <label for="opacity-${key}">Opacity<select id="opacity-${key}" aria-label="Opacity ${label}" aria-describedby="help-${key} error-${key}">
-          ${[0, .1, .2, .25, .3, .4, .5, .6, .7, .75, .8, .9, 1].map(value => `<option value="${value}">${value === 0 ? '0 · Clear' : value === 1 ? '1 · Solid' : value}</option>`).join('')}
+        <label for="opacity-${key}">Opacity<select id="opacity-${key}" aria-label="Opacity ${label}" aria-describedby="opacity-help help-${key} error-${key}">
+          ${[0, .1, .2, .25, .3, .4, .5, .6, .7, .75, .8, .9, 1].map(value => `<option value="${value}">${value} (${Math.round(value * 100)}%)${value === 0 ? ' Clear' : value === 1 ? ' Solid' : ''}</option>`).join('')}
           <option value="custom">Custom</option></select>
-          <input id="alpha-${key}" aria-label="Custom opacity ${label}" type="number" min="0" max="1" step="any" aria-describedby="help-${key} error-${key}" hidden></label>
+          <input id="alpha-${key}" aria-label="Custom opacity ${label}, decimal from 0 to 1" type="number" min="0" max="1" step="any" aria-describedby="opacity-help help-${key} error-${key}" hidden></label>
       </div><p id="error-${key}" class="field-error" aria-live="polite"></p>`;
     const color = theme[key][mode];
     const picker = row.querySelector('input[type=color]');
@@ -352,4 +354,86 @@ async function start() {
   } catch (error) { status(`${error.message} Reload the page. If it still fails, check the setup instructions in the README.`, true); }
 }
 
-start();
+/* ==============================
+   COMMUNITY PRESETS
+   ============================== */
+
+async function loadPresets() {
+  const choice = $('#preset-choice');
+  const message = $('#preset-status');
+  try {
+    const response = await fetch('presets/themes.json');
+    if (!response.ok) throw new Error('The preset collection could not be loaded.');
+    const catalog = await response.json();
+    const communityResponse = await fetch('presets/community.json');
+    if (!communityResponse.ok) throw new Error('Approved community presets could not be loaded.');
+    const community = await communityResponse.json();
+    const presets = [...catalog.themes, ...community.themes]
+      .map(preset => ({ ...preset, ...preparePreset(preset) }));
+    choice.replaceChildren(...presets.map((preset, index) => {
+      const option = document.createElement('option');
+      option.value = index;
+      option.textContent = `${preset.name} (${preset.creator})`;
+      return option;
+    }));
+    function showCredit() {
+      const preset = presets[Number(choice.value)];
+      const source = document.createElement('a');
+      source.href = preset.source;
+      source.textContent = 'Original theme';
+      $('#preset-credit').replaceChildren(`Created by ${preset.creator}. `, source);
+      $('#preset-adjustments').textContent = preset.adjustments.length
+        ? 'Older theme adapted for current exports. Missing button colors use its existing accent and text colors.'
+          + (preset.adjustments.some(note => note.startsWith('Limited')) ? ' RGB values outside the supported range are limited to 0 through 1.' : '')
+        : 'Original colors preserved. Color names convert to the current format.';
+    }
+    choice.addEventListener('change', showCredit);
+    $('#load-preset').addEventListener('click', () => {
+      if (!theme || !canReplace()) return;
+      const preset = presets[Number(choice.value)];
+      theme = structuredClone(preset.theme);
+      invalid.clear();
+      $('#theme-name').value = preset.name;
+      changed = true;
+      buildFields();
+      renderPreview();
+      updateExportState();
+      saveDraft();
+      message.textContent = `${preset.name} loaded. Edit the colors and see the preview above.`;
+      if (draftSaved) status(`${preset.name} by ${preset.creator} loaded. Draft saved in this browser.`);
+      $('#colors').focus();
+      $('#colors').scrollIntoView({ block: 'start' });
+    });
+    showCredit();
+    choice.disabled = false;
+    $('#load-preset').disabled = false;
+    message.textContent = `${presets.length} presets available. Both appearances are included.`;
+  } catch (error) {
+    message.textContent = `${error.message} Reload the page to try again. The editor still works without presets.`;
+  }
+}
+
+async function previewSubmission() {
+  const issueNumber = new URLSearchParams(location.search).get('submission');
+  if (!issueNumber) return;
+  if (!/^[1-9][0-9]{0,8}$/.test(issueNumber)) { status('Invalid submission number.', true); return; }
+  try {
+    const response = await fetch(`${apiRoot}/issues/${issueNumber}`, { headers: { Accept: 'application/vnd.github+json' } });
+    if (!response.ok) throw new Error('The submission could not be loaded from GitHub.');
+    const submission = parseSubmission(await response.json());
+    if (!canReplace()) return;
+    theme = submission.theme;
+    $('#theme-name').value = submission.name;
+    invalid.clear();
+    changed = true;
+    draftSaved = false;
+    buildFields();
+    renderPreview();
+    updateExportState();
+    status(`Reviewing ${submission.name} by ${submission.creator}. This preview is not saved as your draft unless you edit or save it.`);
+  } catch (error) { status(error.message, true); }
+}
+
+start().then(async () => {
+  if (theme) { loadPresets(); await previewSubmission(); }
+});

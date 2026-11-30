@@ -103,7 +103,7 @@ export function setHex(color, text) {
 
 export function setAlpha(color, text) {
   if (String(text).trim() === '' || !Number.isFinite(Number(text)) || Number(text) < 0 || Number(text) > 1) {
-    throw new Error('Enter opacity from 0 to 1, such as 0.3.');
+    throw new Error('Enter opacity from 0 to 1. For example, 0.3 means 30% and 1 means 100%.');
   }
   color.alpha = Number(text);
 }

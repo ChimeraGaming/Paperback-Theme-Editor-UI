@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Edit Paperback theme colors with a local live preview.">
-  <title>Paperback Theme Editor UI v1.1</title>
+  <title>Paperback Theme Editor UI v1.2</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="src/app.js"></script>
@@ -12,7 +12,7 @@
 <body>
   <a class="skip" href="#colors">Skip to colors</a>
   <header class="site-header">
-    <div><p class="eyebrow">PAPERBACK TOOLS / LOCAL EDITOR</p><h1>Paperback Theme Editor UI <span class="app-version">v1.1</span></h1></div>
+    <div><p class="eyebrow">PAPERBACK TOOLS / LOCAL EDITOR</p><h1>Paperback Theme Editor UI <span class="app-version">v1.2</span></h1></div>
     <p>Build a palette.<br>See where every color goes.</p>
   </header>
   <p id="status" class="status" role="status">Loading the starter theme...</p>
@@ -46,6 +46,7 @@
         <button data-mode="darkColor" aria-pressed="false">Dark</button>
       </div>
       <p class="panel-note">Both appearances are included in your export. Hex edits use 8-bit RGB; untouched imported values keep their full precision.</p>
+      <p id="opacity-help" class="panel-note">Opacity uses decimals: 0 = 0% (invisible), 0.5 = 50%, and 1 = 100% (solid). For a custom value, enter 0.25 for 25%.</p>
       <div id="color-fields"></div>
     </section>
     <section class="preview-panel" aria-labelledby="preview-title">
@@ -73,6 +74,29 @@
       <p class="panel-note">Layout is based on Paperback v0.9-r217. Color mapping and light appearance are approximations. Scroll inside the phone to see more. Sample titles and covers are original.</p>
     </section>
   </main>
+  <section class="presets-panel" aria-labelledby="presets-title">
+    <h2 id="presets-title">Community theme presets</h2>
+    <p>Pick a starting theme, then edit its light and dark colors above.</p>
+    <div class="preset-controls">
+      <label for="preset-choice">Choose a theme<select id="preset-choice" disabled></select></label>
+      <button id="load-preset" type="button" disabled>Use preset</button>
+    </div>
+    <p><a class="submit-theme" href="https://github.com/ChimeraGaming/Paperback-Theme-Editor-UI/issues/new?template=submit-theme.yml">Submit theme</a></p>
+    <p>Share a theme for this editor's collection. Opens a public GitHub form and requires a GitHub account. Export your theme first, then paste its file contents into the form. Submissions are reviewed before being added.</p>
+    <p id="preset-credit"></p>
+    <p id="preset-adjustments"></p>
+    <p id="preset-status" role="status">Loading presets...</p>
+    <p>Themes from <a href="https://github.com/celarye/paperback-themes">Celarye's community collection</a>, shared under MIT. Creator credits stay in exported files.</p>
+  </section>
+  <section class="presets-panel" aria-labelledby="pending-title">
+    <h2 id="pending-title">Pending submissions</h2>
+    <p>Themes awaiting review. Pending themes are not part of the approved collection.</p>
+    <p><a href="admin.html">Admin Portal</a></p>
+    <div id="pending-list"></div>
+    <p id="pending-status" role="status">Loading pending submissions...</p>
+    <button id="refresh-pending" type="button">Refresh submissions</button>
+  </section>
+  <script type="module" src="src/pending.js"></script>
   <footer><span>Independent and open source. Theme editing stays on your device. <a href="README.md">Project notes</a></span><a class="format-notes" href="docs/theme-format.md">Theme format notes</a></footer>
 </body>
 </html>

@@ -1,0 +1,55 @@
+name: Submit a community theme
+description: Share a theme for the Paperback Theme Editor UI collection.
+title: "[Theme] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Share your theme for review. This submission and its contents will be public.
+        Export a .pbcolors file from the editor, open it as text, and paste its JSON below.
+        Do not include personal information, credentials, or artwork you cannot redistribute.
+        This submits to this editor's collection, not Celarye's upstream repository.
+  - type: input
+    id: theme-name
+    attributes:
+      label: Theme name
+    validations:
+      required: true
+  - type: input
+    id: creator
+    attributes:
+      label: Creator credit
+      description: The public name or handle to display with your theme.
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: Description and credits
+      description: Briefly describe the theme. Credit any theme it is based on and link its source and license.
+    validations:
+      required: true
+  - type: textarea
+    id: theme-json
+    attributes:
+      label: Theme JSON
+      description: Paste the full contents of the exported .pbcolors file. Include both light and dark colors.
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: app-version
+    attributes:
+      label: Paperback version checked
+      description: Enter the app version you tried, or say if you have only used the editor preview.
+    validations:
+      required: true
+  - type: checkboxes
+    id: permissions
+    attributes:
+      label: Permission and credit
+      options:
+        - label: I have permission to submit this theme and have credited any original creators.
+          required: true
+        - label: I agree to share my contribution under this project's MIT license, with required upstream notices preserved.
+          required: true

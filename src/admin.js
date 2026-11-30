@@ -1,0 +1,151 @@
+import { apiRoot, repository, maintainer, parseSubmission, submissionDigest, approvalCommand } from './submissions.js';
+import { pendingIssues } from './pending.js';
+import { previewMarkup } from './preview.js';
+import { roles, colorCss } from './theme.js';
+
+/* ==============================
+   ADMIN REVIEW
+   ============================== */
+
+const $ = selector => document.querySelector(selector);
+let token = '';
+let reviewed;
+let digest;
+let valid = false;
+let busy = false;
+
+function message(text) { $('#review-status').textContent = text; }
+function actions() {
+  $('#approve-theme').disabled = !token || !valid || busy;
+  $('#reject-theme').disabled = !token || !reviewed || busy;
+}
+
+async function github(path, options = {}) {
+  const response = await fetch(`https://api.github.com${path}`, {
+    ...options,
+    headers: { Accept: 'application/vnd.github+json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(options.body ? { 'Content-Type': 'application/json' } : {}) }
+  });
+  if (!response.ok) throw new Error(`GitHub request failed (${response.status}). Check access and try again.`);
+  return response.status === 204 ? null : response.json();
+}
+
+function renderAppearance(submission, mode, frame) {
+  const colors = roles.map(([key]) => `--${key}:${colorCss(submission.theme[key][mode])}`).join(';');
+  // Only fixed preview markup and validated numeric colors enter the sandboxed frame.
+  frame.srcdoc = `<!doctype html><html><head><link rel="stylesheet" href="styles.css"><style>
+    body {margin:0;display:flex;justify-content:center;overflow:hidden;background:transparent}
+    .phone {position:relative;flex:none;width:283px;height:604px;${colors};--device-width:393px;--device-height:852px;--device-scale:.7}
+    </style></head><body><div class="phone" data-frame="island"><div class="device-screen">${previewMarkup('home', false)}</div></div></body></html>`;
+}
+
+async function review(number) {
+  valid = false;
+  reviewed = null;
+  actions();
+  $('#review-details').hidden = true;
+  message('Loading submission...');
+  try {
+    const issue = await github(`/repos/${repository}/issues/${number}`);
+    reviewed = issue;
+    digest = await submissionDigest(issue);
+    $('#review-name').textContent = issue.title;
+    $('#review-credit').textContent = `Submitted by ${issue.user.login}`;
+    $('#review-description').textContent = '';
+    $('#review-source').href = `https://github.com/${repository}/issues/${issue.number}`;
+    $('#review-editor').href = `index.html?submission=${issue.number}`;
+    $('#review-light').removeAttribute('srcdoc');
+    $('#review-dark').removeAttribute('srcdoc');
+    $('#review-details').hidden = false;
+    try {
+      const submission = parseSubmission(issue);
+      $('#review-name').textContent = submission.name;
+      $('#review-credit').textContent = `Created by ${submission.creator}. Submitted by ${issue.user.login}.`;
+      $('#review-description').textContent = submission.description;
+      renderAppearance(submission, 'lightColor', $('#review-light'));
+      renderAppearance(submission, 'darkColor', $('#review-dark'));
+      valid = true;
+      $('#review-validation').textContent = 'Theme data and permission fields are valid. Review the colors and creator credits before approving.';
+    } catch (error) { $('#review-validation').textContent = `Cannot approve: ${error.message}`; }
+    message(`Reviewing submission #${issue.number}.`);
+  } catch (error) { message(error.message); }
+  actions();
+}
+
+async function refresh() {
+  $('#refresh-review').disabled = true;
+  try {
+    const issues = await pendingIssues();
+    $('#review-choice').replaceChildren(...issues.map(issue => {
+      const option = document.createElement('option');
+      option.value = issue.number;
+      option.textContent = `#${issue.number} ${issue.title}`;
+      return option;
+    }));
+    $('#review-choice').disabled = !issues.length;
+    if (issues.length) {
+      const requested = new URLSearchParams(location.search).get('submission');
+      if (issues.some(issue => String(issue.number) === requested)) $('#review-choice').value = requested;
+      await review($('#review-choice').value);
+    } else {
+      reviewed = null; valid = false; actions();
+      $('#review-details').hidden = true;
+      message('No pending submissions.');
+    }
+  } catch (error) { message(error.message); }
+  $('#refresh-review').disabled = false;
+}
+
+$('#admin-connect').addEventListener('click', async () => {
+  token = $('#admin-token').value.trim();
+  $('#admin-token').value = '';
+  valid = false; actions();
+  try {
+    if (!token) throw new Error('Enter a GitHub token.');
+    const user = await github('/user');
+    if (user.login.toLowerCase() !== maintainer.toLowerCase()) throw new Error('Only the maintainer account can approve submissions.');
+    $('#admin-identity').textContent = `Signed in as ${user.login}.`;
+    if (reviewed) await review(reviewed.number);
+  } catch (error) { token = ''; $('#admin-identity').textContent = error.message; }
+  actions();
+});
+$('#admin-disconnect').addEventListener('click', () => {
+  token = ''; $('#admin-token').value = '';
+  $('#admin-identity').textContent = 'Not signed in.'; actions();
+});
+
+async function decide(approve) {
+  if (busy || !token || !reviewed || (approve && !valid)) return;
+  busy = true; actions();
+  try {
+    const latest = await github(`/repos/${repository}/issues/${reviewed.number}`);
+    if (latest.state !== 'open' || await submissionDigest(latest) !== digest) {
+      await review(reviewed.number);
+      throw new Error('The submission changed. Review it again before deciding.');
+    }
+    if (approve) {
+      parseSubmission(latest);
+      if (!window.confirm('Approve this theme for the public collection? GitHub Actions will validate and add this reviewed version.')) return;
+      await github(`/repos/${repository}/issues/${reviewed.number}/comments`, {
+        method: 'POST', body: JSON.stringify({ body: approvalCommand(digest) })
+      });
+      message('Approval requested. Check the GitHub workflow result. The theme stays pending until it is added successfully.');
+    } else {
+      if (!window.confirm('Reject and close this submission? It will not be added to the collection.')) return;
+      await github(`/repos/${repository}/issues/${reviewed.number}`, {
+        method: 'PATCH', body: JSON.stringify({ state: 'closed', state_reason: 'not_planned' })
+      });
+      await refresh();
+      message('Submission rejected and closed.');
+    }
+  } catch (error) { message(error.message); }
+  finally { busy = false; actions(); }
+}
+
+$('#review-choice').addEventListener('change', () => review($('#review-choice').value));
+$('#refresh-review').addEventListener('click', refresh);
+$('#approve-theme').addEventListener('click', () => decide(true));
+$('#reject-theme').addEventListener('click', () => decide(false));
+window.addEventListener('pagehide', () => { token = ''; });
+refresh();

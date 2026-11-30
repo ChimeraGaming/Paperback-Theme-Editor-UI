@@ -1,6 +1,6 @@
 # Paperback-Theme-Editor-UI
 
-![Version 1.1](https://img.shields.io/badge/version-1.1-7FFF00)
+![Version 1.2](https://img.shields.io/badge/version-1.2-7FFF00)
 ![iOS](https://img.shields.io/badge/platform-iOS-7851A9)
 
 # **[Open the live editor](https://chimeragaming.github.io/Paperback-Theme-Editor-UI/)**
@@ -19,6 +19,14 @@ Open the live editor in your browser.
 2. Choose Light or Dark and edit the colors and opacity.
 3. Pick a device and preview Home, Library, Search, title details, or Settings.
 4. Give your theme a file name and choose **Export .pbcolors**.
+
+Community presets below the editor include creator credits. Choose **Use preset**
+to load one, edit its colors, and export it in the current format.
+Use **Submit theme** below the editor to suggest a theme for this collection.
+Submissions use a public GitHub form and require a GitHub account. Pending
+submissions appear below the editor. The Admin Portal previews both appearances
+and lets the maintainer approve or reject them. Approval requires the GitHub
+workflow described in the [admin setup guide](docs/community.md). Editing and exporting do not require an account.
 
 Both light and dark colors are included in the exported file. Imported files
 are read on your device and are not uploaded to a server.
@@ -60,7 +68,7 @@ See [contributing](CONTRIBUTING.md), [tests](docs/checks.md), and
 </details>
 
 ## Contributions
-As of v1.1 this project is 100% Human Coded.
+As of v1.2 this project is 100% Human Coded.
 Led and maintained by ChimeraGaming. The maintainer decides
 what belongs in the project and reviews pull requests.
 

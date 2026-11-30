@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Theme review | Paperback Theme Editor UI v1.2</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="src/admin.js"></script>
+</head>
+<body>
+  <header class="site-header"><h1>Admin Portal</h1><a href="index.html">Back to editor</a></header>
+  <main class="admin-review">
+    <h2>Pending submissions</h2>
+    <p>Anyone can view submissions. Only ChimeraGaming can approve or reject them.</p>
+    <p id="review-status" role="status">Loading submissions...</p>
+    <button id="refresh-review" type="button">Refresh submissions</button>
+    <label for="review-choice">Choose a submission<select id="review-choice" disabled></select></label>
+    <section id="review-details" hidden>
+      <h2 id="review-name"></h2>
+      <p id="review-credit"></p>
+      <p id="review-description" class="submission-description"></p>
+      <p><a id="review-source">Open submission on GitHub</a></p>
+      <p id="review-validation"></p>
+      <div class="review-previews">
+        <div><h3>Light</h3><iframe id="review-light" title="Submission light preview" sandbox="allow-same-origin"></iframe></div>
+        <div><h3>Dark</h3><iframe id="review-dark" title="Submission dark preview" sandbox="allow-same-origin"></iframe></div>
+      </div>
+      <p><a id="review-editor" target="_blank" rel="noopener">Review all screens in the editor</a></p>
+    </section>
+    <details>
+      <summary>Sign in with your GitHub account</summary>
+      <p>Use a short-lived fine-grained GitHub token restricted to this repository, with Issues: read and write. The token is sent only to GitHub and kept in memory until you leave or sign out. It is never saved to browser storage.</p>
+      <label for="admin-token">GitHub token<input id="admin-token" type="password" autocomplete="off" spellcheck="false"></label>
+      <button id="admin-connect" type="button">Sign in</button>
+      <button id="admin-disconnect" type="button">Sign out</button>
+      <p id="admin-identity" role="status">Not signed in.</p>
+    </details>
+    <p>Approval checks the reviewed submission again, then asks GitHub Actions to add it to the collection. Wait for the workflow to finish before considering it published.</p>
+    <div class="actions">
+      <button id="approve-theme" type="button" disabled>Approve theme</button>
+      <button id="reject-theme" type="button" disabled>Reject submission</button>
+    </div>
+    <p><a href="docs/community.md">Admin setup and review guide</a></p>
+  </main>
+</body>
+</html>
