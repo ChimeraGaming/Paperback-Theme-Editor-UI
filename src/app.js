@@ -1,3 +1,4 @@
+import { submissionDraft } from './submission-draft.js';
 import { apiRoot, parseSubmission } from './submissions.js';
 import { preparePreset } from './presets.js';
 import { roles, modes, parseTheme, colorHex, setHex, setAlpha, colorCss } from './theme.js';
@@ -47,6 +48,7 @@ function updateExportState() {
   $('#export').disabled = invalid.size > 0;
   $('#download').disabled = invalid.size > 0;
   $('#save').disabled = invalid.size > 0;
+  $('#submit-theme').disabled = invalid.size > 0;
 }
 
 function recordChange() {
@@ -348,7 +350,7 @@ async function start() {
     }
     buildFields();
     renderPreview();
-    ['import', 'export', 'download', 'save', 'reset'].forEach(id => { $(`#${id}`).disabled = false; });
+    ['import', 'export', 'download', 'save', 'reset', 'submit-theme'].forEach(id => { $(`#${id}`).disabled = false; });
     $('#download').hidden = !canShareFile(createThemeFile(theme, $('#theme-name').value));
     status(message);
   } catch (error) { status(`${error.message} Reload the page. If it still fails, check the setup instructions in the README.`, true); }
@@ -436,4 +438,53 @@ async function previewSubmission() {
 
 start().then(async () => {
   if (theme) { loadPresets(); await previewSubmission(); }
+});
+
+/* ==============================
+   PREPARED THEME SUBMISSION
+   ============================== */
+
+$('#submit-theme').addEventListener('click', () => {
+  $('#submit-theme-form').hidden = false;
+  $('#submission-status').textContent = '';
+  $('#submission-fallback').hidden = true;
+  $('#submission-name').focus();
+});
+$('#cancel-submission').addEventListener('click', () => {
+  $('#submit-theme-form').hidden = true;
+  $('#submit-theme').focus();
+});
+$('#submit-theme-form').addEventListener('submit', event => {
+  event.preventDefault();
+  try {
+    if (!theme || invalid.size) throw new Error('Fix the marked color values before submitting.');
+    if (!$('#submission-permission').checked || !$('#submission-license').checked) {
+      throw new Error('Both permission statements must be accepted before submitting.');
+    }
+    const draft = submissionDraft(theme, { title: $('#submission-name').value,
+      name: $('#submission-name').value, creator: $('#submission-creator').value,
+      version: $('#submission-version').value });
+    // Keep long themes out of URLs that GitHub or mobile browsers may reject.
+    if (draft.url.length > 7500) {
+      $('#submission-body').value = draft.body;
+      const url = new URL('https://github.com/ChimeraGaming/Paperback-Theme-Editor-UI/issues/new');
+      url.searchParams.set('title', draft.title);
+      $('#submission-github').href = url.href;
+      $('#submission-fallback').hidden = false;
+      $('#submission-body').focus();
+      $('#submission-body').select();
+      return;
+    }
+    window.open(draft.url, '_blank', 'noopener,noreferrer');
+    $('#submission-status').textContent = 'GitHub draft requested in a new tab. Review it and choose Create to submit. If no tab opened, allow pop-ups and try again.';
+  } catch (error) { $('#submission-status').textContent = error.message; }
+});
+$('#copy-submission').addEventListener('click', async () => {
+  try {
+    await navigator.clipboard.writeText($('#submission-body').value);
+    $('#submission-status').textContent = 'Submission copied. Open GitHub and paste it into the description.';
+  } catch {
+    $('#submission-body').focus(); $('#submission-body').select();
+    $('#submission-status').textContent = 'Copy the selected submission text, then paste it into GitHub.';
+  }
 });

@@ -10,6 +10,7 @@ import { fileURLToPath } from 'node:url';
 const files = new Map([
   ['/', ['index.html', 'text/html']],
   ['/admin.html', ['admin.html', 'text/html']],
+  ['/src/submission-draft.js', ['src/submission-draft.js', 'text/javascript']],
   ['/src/submissions.js', ['src/submissions.js', 'text/javascript']],
   ['/src/pending.js', ['src/pending.js', 'text/javascript']],
   ['/src/admin.js', ['src/admin.js', 'text/javascript']],

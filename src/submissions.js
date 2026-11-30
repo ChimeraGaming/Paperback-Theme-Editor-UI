@@ -39,8 +39,8 @@ export function parseSubmission(issue) {
     }
   }
   const raw = field(body, 'Theme JSON');
-  const match = /^```(?:json)?\s*\n([\s\S]*?)\n```$/.exec(raw);
-  const theme = parseTheme(match ? match[1] : raw);
+  const match = /^(`{3,})(?:json)?[ \t]*\n([\s\S]*?)\n\1$/.exec(raw);
+  const theme = parseTheme(match ? match[2] : raw);
   return { name, creator, description, theme, issue: issue.number,
     source: `https://github.com/${repository}/issues/${issue.number}` };
 }

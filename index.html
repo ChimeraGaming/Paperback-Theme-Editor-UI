@@ -81,12 +81,39 @@
       <label for="preset-choice">Choose a theme<select id="preset-choice" disabled></select></label>
       <button id="load-preset" type="button" disabled>Use preset</button>
     </div>
-    <p><a class="submit-theme" href="https://github.com/ChimeraGaming/Paperback-Theme-Editor-UI/issues/new?template=submit-theme.yml">Submit theme</a></p>
-    <p>Share a theme for this editor's collection. Opens a public GitHub form and requires a GitHub account. Export your theme first, then paste its file contents into the form. Submissions are reviewed before being added.</p>
     <p id="preset-credit"></p>
     <p id="preset-adjustments"></p>
     <p id="preset-status" role="status">Loading presets...</p>
     <p>Themes from <a href="https://github.com/celarye/paperback-themes">Celarye's community collection</a>, shared under MIT. Creator credits stay in exported files.</p>
+  </section>
+  <section class="presets-panel submission-panel" aria-labelledby="submit-title">
+    <h2 id="submit-title">Share your theme</h2>
+    <p><button id="submit-theme" class="submit-theme" type="button" disabled>Submit theme</button></p>
+    <p>Share a theme for this editor's collection. The theme data and source credits are filled in for you. Review the draft on GitHub before submitting. A GitHub account is required.</p>
+    <form id="submit-theme-form" class="submission-form" hidden>
+      <h3>Submit your theme</h3>
+      <div class="submission-fields">
+      <label for="submission-name">Theme name<input id="submission-name" maxlength="80" required></label>
+      <label for="submission-creator">Creator name<input id="submission-creator" maxlength="160" required></label>
+      <label for="submission-version">Paperback version<input id="submission-version" maxlength="120" placeholder="For example, v0.9-r217 or Preview only" aria-describedby="submission-version-help" required></label>
+      </div>
+      <p id="submission-version-help">Enter the Paperback version you checked, or Preview only if you have not tried the theme in the app.</p>
+      <p>The GitHub title comes from your theme name. Colors, source credits, and the version you enter are included automatically.</p>
+      <label class="submission-permission"><input id="submission-permission" type="checkbox" checked required> I have permission to submit this theme and have credited any original creators.</label>
+      <label class="submission-permission"><input id="submission-license" type="checkbox" checked required> I agree to share my contribution under this project's MIT license, with required upstream notices preserved.</label>
+      <p>The boxes are selected by default. Review both statements and uncheck either if you do not agree. Both are required to continue.</p>
+      <div class="submission-actions">
+      <button id="open-submission" type="submit">Review on GitHub</button>
+      <button id="cancel-submission" type="button">Cancel</button>
+      </div>
+      <p id="submission-status" role="status"></p>
+      <div id="submission-fallback" hidden>
+        <p>This theme is too large to include in a GitHub link. Copy the prepared submission, open GitHub, and paste it into the issue description.</p>
+        <label for="submission-body">Prepared submission<textarea id="submission-body" rows="8" readonly></textarea></label>
+        <button id="copy-submission" type="button">Copy submission</button>
+        <a id="submission-github" target="_blank" rel="noopener noreferrer">Open GitHub</a>
+      </div>
+    </form>
   </section>
   <section class="presets-panel" aria-labelledby="pending-title">
     <h2 id="pending-title">Pending submissions</h2>

@@ -23,6 +23,10 @@ Open the live editor in your browser.
 Community presets below the editor include creator credits. Choose **Use preset**
 to load one, edit its colors, and export it in the current format.
 Use **Submit theme** below the editor to suggest a theme for this collection.
+Enter a theme name, creator name, and the Paperback version you checked (or
+Preview only). The GitHub title is generated from the theme name. The editor prepares the theme data
+and source credits for GitHub. Review the selected permission statements before
+continuing. Very large themes have a copy-and-paste fallback.
 Submissions use a public GitHub form and require a GitHub account. Pending
 submissions appear below the editor. The Admin Portal previews both appearances
 and lets the maintainer approve or reject them. Approval requires the GitHub

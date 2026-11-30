@@ -1922,3 +1922,41 @@ footer .format-notes  {
 @media (max-width: 640px) { .review-previews { grid-template-columns: 1fr; } }
 
 .site-header:has(+ .admin-review) { gap: .75rem; }
+
+/* ==============================
+   THEME SUBMISSION FORM
+   ============================== */
+
+.submission-form { max-width: 40rem; margin: .75rem auto; padding: .75rem 0; border-block: 1px solid var(--editor-border); }
+.submission-form > label, #submission-fallback label { display: grid; gap: .25rem; margin: .75rem 0; }
+.submission-form input:not([type="checkbox"]), .submission-form textarea { width: 100%; min-height: 44px; }
+.submission-form .submission-permission { display: flex; align-items: center; text-align: left; min-height: 44px; gap: .5rem; }
+.submission-form button { min-height: 44px; }
+
+/* ==============================
+   COMMUNITY SECTION SPACING
+   ============================== */
+
+.presets-panel {
+  padding: 1.5rem max(.75rem, calc((100% - 60rem) / 2));
+}
+
+.presets-panel h2 { margin-bottom: .65rem; }
+.presets-panel p { max-width: 48rem; line-height: 1.6; margin: .65rem auto; }
+.preset-controls { margin: 1rem auto; gap: 1rem; }
+#preset-credit { font-weight: 600; }
+#preset-adjustments { color: var(--editor-muted); }
+#preset-status, #pending-status { margin-block: 1rem; }
+#pending-list { max-width: 48rem; margin: 1rem auto; }
+#pending-list p { padding: .65rem 0; border-bottom: 1px solid var(--editor-border); }
+.submission-form { margin: 1rem auto 0; max-width: 48rem; padding-top: 1rem; border-bottom: 0; }
+.submission-fields { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1rem 0; }
+.submission-fields label { display: grid; gap: .4rem; text-align: left; }
+.submission-form .submission-permission { margin-block: 1rem; gap: .75rem; }
+.submission-permission input { flex: none; }
+.submission-actions { display: flex; flex-wrap: wrap; gap: .75rem; justify-content: center; margin-top: 1rem; }
+#submission-fallback { margin-top: 1rem; }
+@media (max-width: 640px) {
+  .presets-panel { padding: 1.25rem .75rem; }
+  .submission-fields { grid-template-columns: 1fr; }
+}
