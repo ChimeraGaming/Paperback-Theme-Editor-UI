@@ -15,7 +15,8 @@ these rules.
    readable text, mobile tap targets, and reduced motion.
 6. Preserve light and dark colors, opacity, imported metadata, and untouched numeric
    precision. Validate imports, keep the .pbcolors extension, and check round trips.
-   Confirm before replacing edited work.
+   Selecting a preset replaces edited work immediately, with a visible warning.
+   Confirm other actions that replace edited work.
 7. Keep files and drafts on the user's device. Do not add tracking, accounts,
    external requests, or dependencies without the maintainer's agreement.
 8. Keep secrets, personal data, private themes, downloads, caches, and generated

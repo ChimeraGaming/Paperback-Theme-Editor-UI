@@ -76,20 +76,21 @@
   </main>
   <section class="presets-panel" aria-labelledby="presets-title">
     <h2 id="presets-title">Community theme presets</h2>
-    <p>Pick a starting theme, then edit its light and dark colors above.</p>
+    <p id="preset-warning" class="preset-warning"><strong>Changing presets will erase your current colors and replace your saved draft. Export first to keep your work.</strong></p>
     <div class="preset-controls">
-      <label for="preset-choice">Choose a theme<select id="preset-choice" disabled></select></label>
-      <button id="load-preset" type="button" disabled>Use preset</button>
+      <label for="preset-choice">Choose a theme<select id="preset-choice" aria-describedby="preset-warning" disabled></select></label>
     </div>
     <p id="preset-credit"></p>
-    <p id="preset-adjustments"></p>
     <p id="preset-status" role="status">Loading presets...</p>
-    <p>Themes from <a href="https://github.com/celarye/paperback-themes">Celarye's community collection</a>, shared under MIT. Creator credits stay in exported files.</p>
+    <details class="community-details"><summary>Sources and theme adjustments</summary>
+      <p id="preset-adjustments">Choose a preset to see any adjustments.</p>
+      <p>Themes from <a href="https://github.com/celarye/paperback-themes">Celarye's community collection</a>, shared under MIT. Creator credits stay in exported files.</p>
+    </details>
   </section>
   <section class="presets-panel submission-panel" aria-labelledby="submit-title">
     <h2 id="submit-title">Share your theme</h2>
     <p><button id="submit-theme" class="submit-theme" type="button" disabled>Submit theme</button></p>
-    <p>Share a theme for this editor's collection. The theme data and source credits are filled in for you. Review the draft on GitHub before submitting. A GitHub account is required.</p>
+    <p>Submit your current theme for review. Requires a GitHub account.</p>
     <form id="submit-theme-form" class="submission-form" hidden>
       <h3>Submit your theme</h3>
       <div class="submission-fields">
@@ -117,11 +118,10 @@
   </section>
   <section class="presets-panel" aria-labelledby="pending-title">
     <h2 id="pending-title">Pending submissions</h2>
-    <p>Themes awaiting review. Pending themes are not part of the approved collection.</p>
-    <p><a href="admin.html">Admin Portal</a></p>
+
     <div id="pending-list"></div>
     <p id="pending-status" role="status">Loading pending submissions...</p>
-    <button id="refresh-pending" type="button">Refresh submissions</button>
+    <div class="pending-actions"><button id="refresh-pending" type="button">Refresh submissions</button><a href="admin.html">Admin Portal</a></div>
   </section>
   <script type="module" src="src/pending.js"></script>
   <footer><span>Independent and open source. Theme editing stays on your device. <a href="README.md">Project notes</a></span><a class="format-notes" href="docs/theme-format.md">Theme format notes</a></footer>

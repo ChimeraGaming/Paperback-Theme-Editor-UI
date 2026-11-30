@@ -20,8 +20,9 @@ Open the live editor in your browser.
 3. Pick a device and preview Home, Library, Search, title details, or Settings.
 4. Give your theme a file name and choose **Export .pbcolors**.
 
-Community presets below the editor include creator credits. Choose **Use preset**
-to load one, edit its colors, and export it in the current format.
+Community presets below the editor include creator credits. Choosing a preset
+loads it immediately and replaces your current colors and saved draft. Export
+your work first if you want to keep it. Edit the preset and export it in the current format.
 Use **Submit theme** below the editor to suggest a theme for this collection.
 Enter a theme name, creator name, and the Paperback version you checked (or
 Preview only). The GitHub title is generated from the theme name. The editor prepares the theme data

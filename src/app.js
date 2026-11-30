@@ -372,7 +372,12 @@ async function loadPresets() {
     const community = await communityResponse.json();
     const presets = [...catalog.themes, ...community.themes]
       .map(preset => ({ ...preset, ...preparePreset(preset) }));
-    choice.replaceChildren(...presets.map((preset, index) => {
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = 'Select a preset';
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    choice.replaceChildren(placeholder, ...presets.map((preset, index) => {
       const option = document.createElement('option');
       option.value = index;
       option.textContent = `${preset.name} (${preset.creator})`;
@@ -389,9 +394,9 @@ async function loadPresets() {
           + (preset.adjustments.some(note => note.startsWith('Limited')) ? ' RGB values outside the supported range are limited to 0 through 1.' : '')
         : 'Original colors preserved. Color names convert to the current format.';
     }
-    choice.addEventListener('change', showCredit);
-    $('#load-preset').addEventListener('click', () => {
-      if (!theme || !canReplace()) return;
+    choice.addEventListener('change', () => {
+      if (!theme || choice.value === '') return;
+      showCredit();
       const preset = presets[Number(choice.value)];
       theme = structuredClone(preset.theme);
       invalid.clear();
@@ -403,12 +408,8 @@ async function loadPresets() {
       saveDraft();
       message.textContent = `${preset.name} loaded. Edit the colors and see the preview above.`;
       if (draftSaved) status(`${preset.name} by ${preset.creator} loaded. Draft saved in this browser.`);
-      $('#colors').focus();
-      $('#colors').scrollIntoView({ block: 'start' });
     });
-    showCredit();
     choice.disabled = false;
-    $('#load-preset').disabled = false;
     message.textContent = `${presets.length} presets available. Both appearances are included.`;
   } catch (error) {
     message.textContent = `${error.message} Reload the page to try again. The editor still works without presets.`;

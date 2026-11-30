@@ -54,3 +54,20 @@ test('preview-only version is carried over without claiming app testing', () => 
   assert.equal(draft.title, '[Theme] Paper garden');
   assert.ok(draft.body.includes('### Paperback version checked\n\nPreview only'));
 });
+
+test('edited colors and special characters survive the GitHub URL and sign-in return URL', () => {
+  const edited = structuredClone(theme);
+  edited.accent.lightColor = { red: .123456789, green: .25, blue: .75, alpha: .35 };
+  edited.accent.darkColor = { red: .91, green: .12, blue: .33, alpha: .625 };
+  const entered = { title: 'Ocean & Ink #2', name: 'Ocean & Ink #2', creator: 'Renée + Friends', version: 'v0.9-r217 (iOS)' };
+  const draft = submissionDraft(edited, entered);
+  const login = new URL('https://github.com/login');
+  login.searchParams.set('return_to', draft.url);
+  const returned = new URL(login.searchParams.get('return_to'));
+  const body = returned.searchParams.get('body');
+  const restored = parseSubmission({ number: 10, title: returned.searchParams.get('title'), body, state: 'open' });
+  assert.equal(restored.name, entered.name);
+  assert.equal(restored.creator, entered.creator);
+  assert.ok(body.includes('### Paperback version checked\n\n' + entered.version));
+  assert.deepEqual(restored.theme, edited);
+});
