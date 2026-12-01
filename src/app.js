@@ -1,3 +1,4 @@
+import { createPageLoader } from './page-loader.js';
 import { newTheme } from './new-theme.js';
 import { submissionDraft } from './submission-draft.js';
 import { apiRoot, parseSubmission } from './submissions.js';
@@ -50,7 +51,6 @@ function updateExportState() {
   $('#download').disabled = invalid.size > 0;
   $('#save').disabled = invalid.size > 0;
   $('#submit-theme').disabled = invalid.size > 0;
-  $('#copy-appearance').disabled = invalid.size > 0;
 }
 
 function recordChange() {
@@ -305,7 +305,6 @@ function applyAppearance() {
   document.querySelectorAll('[data-mode]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.mode === mode)));
   $('#mode-label').textContent = mode === modes[0] ? 'Light appearance' : 'Dark appearance';
   $('#preview-mode').textContent = mode === modes[0] ? 'Light' : 'Dark';
-  $('#copy-appearance').textContent = `Apply ${mode === 'darkColor' ? 'Dark' : 'Light'} colors to both`;
 }
 
 function applyCurrentColorsToBoth() {
@@ -314,14 +313,12 @@ function applyCurrentColorsToBoth() {
     return false;
   }
   copyAppearanceColors(theme, mode);
-  $('#apply-both').checked = true;
   updatePreviewColors();
   recordChange();
   if (draftSaved) status(`${mode === 'darkColor' ? 'Dark' : 'Light'} palette and opacity applied to both appearances. Draft saved in this browser.`);
   return true;
 }
 
-$('#copy-appearance').addEventListener('click', applyCurrentColorsToBoth);
 $('#apply-both').addEventListener('change', event => {
   if (event.target.checked && !applyCurrentColorsToBoth()) event.target.checked = false;
 });
@@ -394,7 +391,7 @@ async function start() {
     }
     buildFields();
     renderPreview();
-    ['new-theme', 'import', 'export', 'download', 'save', 'reset', 'submit-theme', 'copy-appearance'].forEach(id => { $(`#${id}`).disabled = false; });
+    ['new-theme', 'import', 'export', 'download', 'save', 'reset', 'submit-theme'].forEach(id => { $(`#${id}`).disabled = false; });
     $('#download').hidden = !canShareFile(createThemeFile(theme, $('#theme-name').value));
     status(message);
   } catch (error) { status(`${error.message} Reload the page. If it still fails, check the setup instructions in the README.`, true); }
@@ -404,61 +401,107 @@ async function start() {
    COMMUNITY PRESETS
    ============================== */
 
-async function loadPresets() {
+let basePresets;
+let presets = [];
+let presetFingerprint = '';
+let presetsLoading;
+
+function presetIdentity(preset) {
+  return preset ? JSON.stringify([preset.issue || null, preset.source, preset.name, preset.creator]) : '';
+}
+
+function loadPresets(quiet = false, reloadBase = false) {
+  if (!theme) return Promise.resolve(false);
+  if (presetsLoading) {
+    return reloadBase ? presetsLoading.then(() => loadPresets(quiet, true)) : presetsLoading;
+  }
+  presetsLoading = readPresetCatalog(quiet, reloadBase).finally(() => { presetsLoading = null; });
+  return presetsLoading;
+}
+
+async function readPresetCatalog(quiet, reloadBase) {
   const choice = $('#preset-choice');
   const message = $('#preset-status');
   try {
-    const response = await fetch('presets/themes.json');
-    if (!response.ok) throw new Error('The preset collection could not be loaded.');
-    const catalog = await response.json();
-    const communityResponse = await fetch('presets/community.json');
+    if (!basePresets || reloadBase) {
+      const response = await fetch(`presets/themes.json?_refresh=${Date.now()}`, { cache: 'no-store' });
+      if (!response.ok) throw new Error('The preset collection could not be loaded.');
+      const catalog = await response.json();
+      if (!Array.isArray(catalog.themes)) throw new Error('The preset collection is not valid.');
+      basePresets = catalog.themes;
+    }
+    // Pages and an already open tab can retain an older catalog after approval.
+    const communityResponse = await fetch(`presets/community.json?_refresh=${Date.now()}`, { cache: 'no-store' });
     if (!communityResponse.ok) throw new Error('Approved community presets could not be loaded.');
     const community = await communityResponse.json();
-    const presets = [...catalog.themes, ...community.themes]
-      .map(preset => ({ ...preset, ...preparePreset(preset) }));
+    if (!Array.isArray(community.themes)) throw new Error('The approved collection is not valid.');
+    const fingerprint = JSON.stringify([basePresets, community.themes]);
+    if (presets.length && fingerprint === presetFingerprint) return true;
+    const updated = [...basePresets, ...community.themes]
+      .map(preset => ({ ...preset, ...preparePreset(preset) }))
+      .sort((left, right) => left.name.localeCompare(right.name, 'en', { sensitivity: 'base' })
+        || left.creator.localeCompare(right.creator, 'en', { sensitivity: 'base' }));
+    const selected = choice.value === '' ? '' : presetIdentity(presets[Number(choice.value)]);
     const placeholder = document.createElement('option');
     placeholder.value = '';
     placeholder.textContent = 'Select a preset';
     placeholder.disabled = true;
     placeholder.selected = true;
-    choice.replaceChildren(placeholder, ...presets.map((preset, index) => {
+    choice.replaceChildren(placeholder, ...updated.map((preset, index) => {
       const option = document.createElement('option');
       option.value = index;
       option.textContent = `${preset.name} (${preset.creator})`;
+      option.selected = Boolean(selected && presetIdentity(preset) === selected);
       return option;
     }));
-    function showCredit() {
-      const preset = presets[Number(choice.value)];
-      const source = document.createElement('a');
-      source.href = preset.source;
-      source.textContent = 'Original theme';
-      $('#preset-credit').replaceChildren(`Created by ${preset.creator}. `, source);
-      $('#preset-adjustments').textContent = preset.adjustments.length
-        ? 'Older theme adapted for current exports. Missing button colors use its existing accent and text colors.'
-          + (preset.adjustments.some(note => note.startsWith('Limited')) ? ' RGB values outside the supported range are limited to 0 through 1.' : '')
-        : 'Original colors preserved. Color names convert to the current format.';
-    }
-    choice.addEventListener('change', () => {
-      if (!theme || choice.value === '') return;
-      showCredit();
-      const preset = presets[Number(choice.value)];
-      theme = structuredClone(preset.theme);
-      invalid.clear();
-      $('#theme-name').value = preset.name;
-      changed = true;
-      buildFields();
-      renderPreview();
-      updateExportState();
-      saveDraft();
-      message.textContent = `${preset.name} loaded. Edit the colors and see the preview above.`;
-      if (draftSaved) status(`${preset.name} by ${preset.creator} loaded. Draft saved in this browser.`);
-    });
+    // Updating the list must not apply a preset or replace someone's color edits.
+    presets = updated;
+    presetFingerprint = fingerprint;
     choice.disabled = false;
     message.textContent = `${presets.length} presets available. Both appearances are included.`;
+    return true;
   } catch (error) {
-    message.textContent = `${error.message} Reload the page to try again. The editor still works without presets.`;
+    if (!quiet || !presets.length) {
+      message.textContent = `${error.message} The editor still works. The collection will be checked again automatically.`;
+    }
+    return false;
   }
 }
+
+$('#preset-choice').addEventListener('change', () => {
+  const choice = $('#preset-choice');
+  if (!theme || choice.value === '') return;
+  const preset = presets[Number(choice.value)];
+  if (!preset) return;
+  const source = document.createElement('a');
+  source.href = preset.source;
+  source.textContent = 'Original theme';
+  $('#preset-credit').replaceChildren(`Created by ${preset.creator}. `, source);
+  $('#preset-adjustments').textContent = preset.adjustments.length
+    ? 'Older theme adapted for current exports. Missing button colors use its existing accent and text colors.'
+      + (preset.adjustments.some(note => note.startsWith('Limited')) ? ' RGB values outside the supported range are limited to 0 through 1.' : '')
+    : 'Original colors preserved. Color names convert to the current format.';
+  theme = structuredClone(preset.theme);
+  invalid.clear();
+  $('#theme-name').value = preset.name;
+  changed = true;
+  buildFields();
+  renderPreview();
+  updateExportState();
+  saveDraft();
+  $('#preset-status').textContent = `${preset.name} loaded. Edit the colors and see the preview above.`;
+  if (draftSaved) status(`${preset.name} by ${preset.creator} loaded. Draft saved in this browser.`);
+});
+
+function refreshPresetList() {
+  if (document.visibilityState === 'visible') loadPresets(true);
+}
+window.addEventListener('focus', refreshPresetList);
+document.addEventListener('visibilitychange', refreshPresetList);
+window.addEventListener('storage', event => {
+  if (event.key === 'paperback-theme-editor-ui.community-updated.v1') refreshPresetList();
+});
+setInterval(refreshPresetList, 30000);
 
 async function previewSubmission() {
   const issueNumber = new URLSearchParams(location.search).get('submission');
@@ -481,9 +524,30 @@ async function previewSubmission() {
   } catch (error) { status(error.message, true); }
 }
 
-start().then(async () => {
-  if (theme) { loadPresets(); await previewSubmission(); }
+const pageLoader = createPageLoader({
+  overlay: $('#page-loader'), page: $('#editor-page'), message: $('#page-loader-message'),
+  body: document.body, activeElement: () => document.activeElement
 });
+
+async function openEditor() {
+  const finish = pageLoader.show();
+  try {
+    await start();
+    if (theme) await loadPresets(false, true);
+  } catch (error) { status(error.message, true); }
+  finally { await finish(!theme); }
+  if (theme) await previewSubmission();
+}
+
+window.addEventListener('pagehide', () => pageLoader.suspend());
+window.addEventListener('pageshow', event => {
+  if (event.persisted) {
+    const finish = pageLoader.show();
+    // Refresh the catalog on Back/Forward without rebuilding unfinished inputs.
+    loadPresets(true, true).finally(() => finish(!theme));
+  }
+});
+openEditor();
 
 /* ==============================
    PREPARED THEME SUBMISSION

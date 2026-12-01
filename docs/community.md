@@ -4,6 +4,14 @@ The public Pending submissions list and Admin Portal read open theme issues
 from this repository. Themes remain outside the collection until approved.
 GitHub API rate limits can temporarily prevent the queue from loading.
 
+Each editor visit reloads both preset collections during a ten-second full-screen
+intro. Browser Back and Forward also reload the collections while keeping your edits.
+
+An open editor checks the published preset collection when you return to its tab
+and every 30 seconds while it is visible. New presets appear in name order without
+replacing your current edits. The collection can appear after the approval workflow
+finishes and the updated Pages build is published.
+
 ## Setup
 
 Upload these files to the default branch, including the submission form and
@@ -54,13 +62,17 @@ on the same site. The public site and repository contain no admin credential.
 2. Check its light and dark previews, credit, source, and permission statements.
    Use Review all screens in the editor for Home, Library, Search, details, and
    Settings. This uses a separate tab and asks before replacing an edited draft.
-3. Choose Approve theme and confirm. The portal posts an approval fingerprint
-   to the issue. It does not write source files directly.
-4. Check the Approve community theme run in Actions. It validates the fields and
-   exact reviewed content, adds `presets/community.json`, and closes the issue.
-   If a submission changes after review, approval fails and it must be reviewed again.
+3. Choose Approve theme. It acts immediately, without a confirmation popup. The
+   portal posts an approval fingerprint and shows progress while GitHub Actions
+   checks the reviewed content, updates `presets/community.json`, and closes the issue.
+4. The portal checks the new collection entry, refreshes submissions, and opens the
+   next pending theme. The live site follows its Pages build. If approval stays
+   pending or cannot be checked, inspect the Approve community theme run in Actions.
+   Do not send another approval while that request is processing. A changed
+   submission must be reviewed again.
 
-Reject submission closes an issue without adding it. It can be reopened on GitHub.
+Reject submission also acts immediately. It closes the issue without adding the
+theme, then refreshes submissions. The issue can be reopened on GitHub.
 Only ChimeraGaming approvals are accepted by the workflow, regardless of who
 can load the public portal. Changing browser controls does not grant permission.
 

@@ -1985,8 +1985,25 @@ footer .format-notes  {
 
 .apply-both-control input { flex: none; }
 
-.copy-appearance {
-  display: block;
-  min-height: 44px;
-  margin: .25rem auto;
+/* ==============================
+   PAGE LOADER
+   ============================== */
+
+body.page-loading { overflow: hidden; }
+
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: var(--editor-page);
+  color: var(--editor-text);
+  text-align: center;
 }
+
+.page-loader[hidden] { display: none; }
+.page-loader-content { width: min(100%, 36rem); }
+.page-loader-title { margin-bottom: 1.25rem; font-size: 1rem; color: var(--editor-muted); }
+#page-loader-message { min-height: 3em; font-size: clamp(1.2rem, 3vw, 1.75rem); font-weight: 600; }

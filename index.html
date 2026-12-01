@@ -9,7 +9,14 @@
   <link rel="stylesheet" href="styles.css">
   <script type="module" src="src/app.js"></script>
 </head>
-<body>
+<body class="page-loading">
+  <div id="page-loader" class="page-loader">
+    <div class="page-loader-content">
+      <p class="page-loader-title">Paperback Theme Editor UI</p>
+      <p id="page-loader-message" role="status" aria-live="polite" aria-atomic="true">Loading up Theme Designer Protocol...</p>
+    </div>
+  </div>
+  <div id="editor-page" inert aria-busy="true">
   <a class="skip" href="#colors">Skip to colors</a>
   <header class="site-header">
     <div><p class="eyebrow">PAPERBACK TOOLS / LOCAL EDITOR</p><h1>Paperback Theme Editor UI <span class="app-version">v1.2</span></h1></div>
@@ -48,8 +55,7 @@
         <button data-mode="darkColor" aria-pressed="false">Dark</button>
       </div>
       <label class="apply-both-control" for="apply-both"><input id="apply-both" type="checkbox" checked aria-describedby="apply-both-help"> Apply to both light/dark themes</label>
-      <button id="copy-appearance" class="copy-appearance" type="button" aria-describedby="apply-both-help" disabled>Apply current colors to both</button>
-      <p id="apply-both-help" class="panel-note">Copies the entire selected palette and opacity, replacing the other appearance. Uncheck the box to edit Light and Dark separately.</p>
+      <p id="apply-both-help" class="panel-note">Check to copy this palette and opacity to both appearances and keep edits linked. Uncheck to edit them separately.</p>
       <p class="panel-note">Both appearances are included in your export. Hex edits use 8-bit RGB; untouched imported values keep their full precision.</p>
       <p id="opacity-help" class="panel-note">Opacity uses decimals: 0 = 0% (invisible), 0.5 = 50%, and 1 = 100% (solid). For a custom value, enter 0.25 for 25%.</p>
       <div id="color-fields"></div>
@@ -130,5 +136,7 @@
   </section>
   <script type="module" src="src/pending.js"></script>
   <footer><span>Independent and open source. Theme editing stays on your device. <a href="README.md">Project notes</a></span><a class="format-notes" href="docs/theme-format.md">Theme format notes</a></footer>
+  </div>
+  <noscript><style>#page-loader, #editor-page { display: none; }</style><p>Enable JavaScript to use the theme editor.</p></noscript>
 </body>
 </html>

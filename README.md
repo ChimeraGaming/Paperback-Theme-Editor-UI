@@ -17,10 +17,10 @@ Open the live editor in your browser.
 
 1. Choose **New theme** for neutral colors without preset credits, or import a `.pbcolors` file.
 2. Choose Light or Dark and edit the colors and opacity. **Apply to both light/dark
-   themes** is on by default. Select the appearance you want to keep and choose
-   **Apply Dark colors to both** or **Apply Light colors to both** to copy an existing
-   palette, including opacity. Checking the box also copies immediately. Linked
-   edits keep the whole palette matched. Uncheck it for separate edits.
+   themes** is on by default. Checking it copies the selected palette and opacity
+   to both appearances. Edits while checked keep the whole palette matched. To copy
+   an existing palette, choose Light or Dark, then uncheck and check the box. Leave
+   it unchecked for separate edits.
 3. Pick a device and preview Home, Library, Search, title details, or Settings.
 4. Give your theme a file name and choose **Export .pbcolors**.
 

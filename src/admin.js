@@ -3,6 +3,7 @@ import { AdminAccess } from './admin-auth.js';
 import { hasSavedAdmin } from './saved-login.js';
 import { apiRoot, repository, maintainer, parseSubmission, submissionDigest, approvalCommand } from './submissions.js';
 import { pendingIssues } from './pending.js';
+import { waitForApproval } from './admin-review.js';
 import { previewMarkup } from './preview.js';
 import { roles, colorCss } from './theme.js';
 
@@ -18,11 +19,21 @@ let reviewed;
 let digest;
 let valid = false;
 let busy = false;
+let refreshing = false;
+const pendingApprovals = new Map();
+let decision = '';
+let reviewSequence = 0;
+let refreshSequence = 0;
 
 function message(text) { $('#review-status').textContent = text; }
 function actions() {
-  $('#approve-theme').disabled = !access.token || !valid || busy;
-  $('#reject-theme').disabled = !access.token || !reviewed || busy;
+  const waiting = pendingApprovals.has(reviewed?.number) && pendingApprovals.get(reviewed.number) === digest;
+  $('#approve-theme').disabled = !access.token || !valid || busy || refreshing || waiting;
+  $('#reject-theme').disabled = !access.token || !reviewed || busy || refreshing || waiting;
+  $('#review-choice').disabled = busy || refreshing || !$('#review-choice').options.length;
+  $('#refresh-review').disabled = busy || refreshing;
+  $('#approve-theme').textContent = busy && decision === 'approve' ? 'Approving...' : waiting ? 'Approval pending' : 'Approve theme';
+  $('#reject-theme').textContent = busy && decision === 'reject' ? 'Rejecting...' : 'Reject submission';
 }
 
 async function github(path, options = {}) {
@@ -51,6 +62,9 @@ function renderAppearance(submission, mode, frame) {
 }
 
 async function review(number) {
+  const sequence = ++reviewSequence;
+  const generation = access.generation;
+  const current = () => sequence === reviewSequence && access.generation === generation;
   valid = false;
   reviewed = null;
   actions();
@@ -58,8 +72,12 @@ async function review(number) {
   message('Loading submission...');
   try {
     const issue = await github(`/repos/${repository}/issues/${number}`);
+    if (!current()) return;
+    const fingerprint = await submissionDigest(issue);
+    if (!current()) return;
     reviewed = issue;
-    digest = await submissionDigest(issue);
+    digest = fingerprint;
+    if (pendingApprovals.has(issue.number) && (issue.state !== 'open' || pendingApprovals.get(issue.number) !== digest)) pendingApprovals.delete(issue.number);
     $('#review-name').textContent = issue.title;
     $('#review-credit').textContent = `Submitted by ${issue.user.login}`;
     $('#review-description').textContent = '';
@@ -78,15 +96,25 @@ async function review(number) {
       valid = true;
       $('#review-validation').textContent = 'Theme data and permission fields are valid. Review the colors and creator credits before approving.';
     } catch (error) { $('#review-validation').textContent = `Cannot approve: ${error.message}`; }
-    message(`Reviewing submission #${issue.number}.`);
-  } catch (error) { message(error.message); }
-  actions();
+    message(pendingApprovals.has(issue.number)
+      ? `Approval for submission #${issue.number} was sent. Check GitHub Actions if it remains pending.`
+      : `Reviewing submission #${issue.number}.`);
+  } catch (error) { if (current()) message(error.message); }
+  if (current()) actions();
 }
 
 async function refresh() {
-  $('#refresh-review').disabled = true;
+  const sequence = ++refreshSequence;
+  const generation = access.generation;
+  const current = () => sequence === refreshSequence && access.generation === generation;
+  refreshing = true;
+  actions();
   try {
     const issues = await pendingIssues();
+    if (!current()) return false;
+    for (const number of pendingApprovals.keys()) {
+      if (!issues.some(issue => issue.number === number)) pendingApprovals.delete(number);
+    }
     $('#review-choice').replaceChildren(...issues.map(issue => {
       const option = document.createElement('option');
       option.value = issue.number;
@@ -103,40 +131,76 @@ async function refresh() {
       $('#review-details').hidden = true;
       message('No pending submissions.');
     }
-  } catch (error) { message(error.message); }
-  $('#refresh-review').disabled = false;
+    return true;
+  } catch (error) { if (current()) message(error.message); return false; }
+  finally { if (current()) { refreshing = false; actions(); } }
 }
 
 async function decide(approve) {
-  if (busy || !access.token || !reviewed || (approve && !valid)) return;
-  busy = true; actions();
+  if (busy || refreshing || !access.token || !reviewed || (approve && !valid)
+    || pendingApprovals.has(reviewed.number)) return;
+  const number = reviewed.number;
+  const reviewedDigest = digest;
   const generation = access.generation;
+  const current = () => access.token && access.generation === generation;
+  // A logout can finish while a request is in flight. Never continue with a
+  // write, progress update, or refresh from the old session afterward.
+  const request = async (path, options) => {
+    if (!current()) throw new Error('Review cancelled.');
+    const result = await github(path, options);
+    if (!current()) throw new Error('Review cancelled.');
+    return result;
+  };
+  busy = true;
+  decision = approve ? 'approve' : 'reject';
+  actions();
+  message(`${approve ? 'Approving' : 'Rejecting'} submission #${number}...`);
   try {
-    const latest = await github(`/repos/${repository}/issues/${reviewed.number}`);
-    if (!access.token || access.generation !== generation) return;
-    if (latest.state !== 'open' || await submissionDigest(latest) !== digest) {
-      await review(reviewed.number);
+    const latest = await request(`/repos/${repository}/issues/${number}`);
+    const latestDigest = await submissionDigest(latest);
+    if (!current()) return;
+    if (latest.state !== 'open' || latestDigest !== reviewedDigest) {
+      await review(number);
       throw new Error('The submission changed. Review it again before deciding.');
     }
+    if (!current()) return;
     if (approve) {
       parseSubmission(latest);
-      if (!window.confirm('Approve this theme for the public collection? GitHub Actions will validate and add this reviewed version.')) return;
-      if (!access.token || access.generation !== generation) return;
-      await github(`/repos/${repository}/issues/${reviewed.number}/comments`, {
-        method: 'POST', body: JSON.stringify({ body: approvalCommand(digest) })
+      await request(`/repos/${repository}/issues/${number}/comments`, {
+        method: 'POST', body: JSON.stringify({ body: approvalCommand(reviewedDigest) })
       });
-      message('Approval requested. Check the GitHub workflow result. The theme stays pending until it is added successfully.');
+      pendingApprovals.set(number, reviewedDigest);
+      message(`Approving submission #${number}. Waiting for GitHub to add it to the collection...`);
+      const outcome = await waitForApproval(number, reviewedDigest, request);
+      if (!current()) return;
+      if (outcome !== 'pending') pendingApprovals.delete(number);
+      if (outcome === 'approved') {
+        try { localStorage.setItem('paperback-theme-editor-ui.community-updated.v1', String(Date.now())); }
+        catch { /* An open editor also checks for new presets when it regains focus. */ }
+      }
+      const refreshed = await refresh();
+      if (!current()) return;
+      const result = outcome === 'approved'
+        ? `Submission #${number} approved and added to the collection. The live site updates after its Pages build.`
+        : outcome === 'closed'
+          ? `Submission #${number} was closed without approval.`
+          : `Approval for submission #${number} was sent and is still pending. Check GitHub Actions; do not submit it again.`;
+      message(result + (refreshed ? ' Submissions refreshed.' : ' The list could not refresh. Try Refresh submissions.'));
     } else {
-      if (!window.confirm('Reject and close this submission? It will not be added to the collection.')) return;
-      if (!access.token || access.generation !== generation) return;
-      await github(`/repos/${repository}/issues/${reviewed.number}`, {
+      await request(`/repos/${repository}/issues/${number}`, {
         method: 'PATCH', body: JSON.stringify({ state: 'closed', state_reason: 'not_planned' })
       });
-      await refresh();
-      message('Submission rejected and closed.');
+      const refreshed = await refresh();
+      if (!current()) return;
+      message(`Submission #${number} rejected and closed.`
+        + (refreshed ? ' Submissions refreshed.' : ' The list could not refresh. Try Refresh submissions.'));
     }
-  } catch (error) { message(error.message); }
-  finally { busy = false; actions(); }
+  } catch (error) {
+    const sent = pendingApprovals.has(number);
+    if (current() && sent) await refresh();
+    if (current()) message(error.message + (sent
+      ? ' Approval was already sent. Check GitHub Actions before retrying.' : ''));
+  } finally { busy = false; decision = ''; actions(); }
 }
 
 $('#review-choice').addEventListener('change', () => review($('#review-choice').value));
@@ -177,6 +241,10 @@ function showLogin() {
 function lockPortal(text = '') {
   loginAttempt++;
   access.cancel();
+  pendingApprovals.clear();
+  reviewSequence++;
+  refreshSequence++;
+  refreshing = false;
   clearSecretFields();
   setAuthBusy(false);
   $('#admin-identity').textContent = 'Not signed in.';
