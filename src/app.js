@@ -2,7 +2,7 @@ import { newTheme } from './new-theme.js';
 import { submissionDraft } from './submission-draft.js';
 import { apiRoot, parseSubmission } from './submissions.js';
 import { preparePreset } from './presets.js';
-import { roles, modes, parseTheme, colorHex, setThemeColor, colorCss } from './theme.js';
+import { roles, modes, parseTheme, colorHex, setThemeColor, copyAppearanceColors, colorCss } from './theme.js';
 import { previewMarkup } from './preview.js';
 import { devices, fitDevice, tabletComparisonScale } from './devices.js';
 import { createThemeFile, canShareFile, shareThemeFile, downloadThemeFile } from './files.js';
@@ -50,6 +50,7 @@ function updateExportState() {
   $('#download').disabled = invalid.size > 0;
   $('#save').disabled = invalid.size > 0;
   $('#submit-theme').disabled = invalid.size > 0;
+  $('#copy-appearance').disabled = invalid.size > 0;
 }
 
 function recordChange() {
@@ -304,7 +305,26 @@ function applyAppearance() {
   document.querySelectorAll('[data-mode]').forEach(item => item.setAttribute('aria-pressed', String(item.dataset.mode === mode)));
   $('#mode-label').textContent = mode === modes[0] ? 'Light appearance' : 'Dark appearance';
   $('#preview-mode').textContent = mode === modes[0] ? 'Light' : 'Dark';
+  $('#copy-appearance').textContent = `Apply ${mode === 'darkColor' ? 'Dark' : 'Light'} colors to both`;
 }
+
+function applyCurrentColorsToBoth() {
+  if (!theme || invalid.size) {
+    status('Fix the marked values before applying the palette to both appearances.', true);
+    return false;
+  }
+  copyAppearanceColors(theme, mode);
+  $('#apply-both').checked = true;
+  updatePreviewColors();
+  recordChange();
+  if (draftSaved) status(`${mode === 'darkColor' ? 'Dark' : 'Light'} palette and opacity applied to both appearances. Draft saved in this browser.`);
+  return true;
+}
+
+$('#copy-appearance').addEventListener('click', applyCurrentColorsToBoth);
+$('#apply-both').addEventListener('change', event => {
+  if (event.target.checked && !applyCurrentColorsToBoth()) event.target.checked = false;
+});
 
 $('#appearance-toggle').addEventListener('click', () => {
   document.querySelector(`[data-mode="${mode === 'darkColor' ? 'lightColor' : 'darkColor'}"]`).click();
@@ -374,7 +394,7 @@ async function start() {
     }
     buildFields();
     renderPreview();
-    ['new-theme', 'import', 'export', 'download', 'save', 'reset', 'submit-theme'].forEach(id => { $(`#${id}`).disabled = false; });
+    ['new-theme', 'import', 'export', 'download', 'save', 'reset', 'submit-theme', 'copy-appearance'].forEach(id => { $(`#${id}`).disabled = false; });
     $('#download').hidden = !canShareFile(createThemeFile(theme, $('#theme-name').value));
     status(message);
   } catch (error) { status(`${error.message} Reload the page. If it still fails, check the setup instructions in the README.`, true); }

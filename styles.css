@@ -1984,3 +1984,9 @@ footer .format-notes  {
 }
 
 .apply-both-control input { flex: none; }
+
+.copy-appearance {
+  display: block;
+  min-height: 44px;
+  margin: .25rem auto;
+}

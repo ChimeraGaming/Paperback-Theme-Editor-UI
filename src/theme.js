@@ -108,23 +108,31 @@ export function setAlpha(color, text) {
   color.alpha = Number(text);
 }
 
-// Apply only the edited channels so other opacity, precision, and metadata stay intact.
+// Copy channel values without replacing color objects or their extra metadata.
+export function copyAppearanceColors(theme, sourceMode) {
+  if (!modes.includes(sourceMode)) throw new Error('Choose Light or Dark before copying colors.');
+  validateTheme(theme);
+  const targetMode = modes.find(mode => mode !== sourceMode);
+  const keys = [...roles.map(([key]) => key), ...additionalRoles.filter(key => Object.hasOwn(theme, key))];
+  for (const key of keys) {
+    for (const channel of channels) theme[key][targetMode][channel] = theme[key][sourceMode][channel];
+  }
+}
+
 export function setThemeColor(theme, key, mode, field, value, applyBoth = false) {
   if (!roles.some(([role]) => role === key) || !modes.includes(mode)) {
     throw new Error('Choose a supported color and appearance.');
   }
   const setter = field === 'hex' ? setHex : field === 'alpha' ? setAlpha : null;
   if (!setter) throw new Error('Choose a color or opacity value.');
-  const targets = (applyBoth ? modes : [mode]).map(appearance => {
-    const color = theme[key][appearance];
-    return { color, edited: { ...color } };
-  });
-  // Prepare both edits first. An incomplete value must not update either one.
-  for (const target of targets) setter(target.edited, value);
+  validateTheme(theme);
+  const color = theme[key][mode];
+  const edited = { ...color };
+  // Validate before changing either appearance; incomplete entries keep the last palette.
+  setter(edited, value);
   const editedChannels = field === 'hex' ? ['red', 'green', 'blue'] : ['alpha'];
-  for (const { color, edited } of targets) {
-    for (const channel of editedChannels) color[channel] = edited[channel];
-  }
+  for (const channel of editedChannels) color[channel] = edited[channel];
+  if (applyBoth) copyAppearanceColors(theme, mode);
 }
 
 export function colorCss(color) {
