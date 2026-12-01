@@ -1,1 +1,284 @@
-{"themes": []}
+{
+  "themes": [
+    {
+      "name": "Oreo",
+      "creator": "Chimera Gaming",
+      "description": "Based on Spotify by Brandon; remade by Celarye. Source: https://github.com/celarye/paperback-themes/blob/6283ee041318cadad07f7c520e7a16ab2f30b589/themes/old/Celarye/Spotify/Spotify.pbcolors. Preset supplied under MIT; original credits are retained.",
+      "source": "https://github.com/ChimeraGaming/Paperback-Theme-Editor-UI/issues/2",
+      "issue": 2,
+      "theme": {
+        "accentColorLight": {
+          "lightColor": {
+            "red": 0.11764705882,
+            "alpha": 0.5,
+            "blue": 0.37647058823,
+            "green": 0.8431372549
+          },
+          "darkColor": {
+            "red": 0.11764705882,
+            "alpha": 0.5,
+            "blue": 0.37647058823,
+            "green": 0.8431372549
+          }
+        },
+        "titleTextColor": {
+          "lightColor": {
+            "red": 0.13,
+            "alpha": 1,
+            "blue": 0.13,
+            "green": 0.13
+          },
+          "darkColor": {
+            "red": 0.921,
+            "alpha": 1,
+            "blue": 0.921,
+            "green": 0.921
+          }
+        },
+        "supertitleTextColor": {
+          "lightColor": {
+            "red": 0.371,
+            "alpha": 1,
+            "blue": 0.371,
+            "green": 0.371
+          },
+          "darkColor": {
+            "red": 0.754,
+            "alpha": 1,
+            "blue": 0.754,
+            "green": 0.754
+          }
+        },
+        "buttonSelectedTextColor": {
+          "lightColor": {
+            "red": 1,
+            "alpha": 1,
+            "blue": 1,
+            "green": 1
+          },
+          "darkColor": {
+            "red": 1,
+            "alpha": 1,
+            "blue": 1,
+            "green": 1
+          }
+        },
+        "buttonNormalBorderColor": {
+          "lightColor": {
+            "red": 0.991,
+            "alpha": 1,
+            "blue": 0.407,
+            "green": 0.415
+          },
+          "darkColor": {
+            "red": 0.991,
+            "alpha": 1,
+            "blue": 0.407,
+            "green": 0.415
+          }
+        },
+        "buttonSelectedBackgroundColor": {
+          "lightColor": {
+            "red": 0.991,
+            "alpha": 0.5,
+            "blue": 0.407,
+            "green": 0.415
+          },
+          "darkColor": {
+            "red": 0.9919,
+            "alpha": 0.5,
+            "blue": 0.407,
+            "green": 0.415
+          }
+        },
+        "buttonSelectedBorderColor": {
+          "lightColor": {
+            "red": 0.991,
+            "alpha": 1,
+            "blue": 0.407,
+            "green": 0.415
+          },
+          "darkColor": {
+            "red": 0.991,
+            "alpha": 1,
+            "blue": 0.407,
+            "green": 0.415
+          }
+        },
+        "borderColor": {
+          "lightColor": {
+            "red": 0.754,
+            "alpha": 1,
+            "blue": 0.754,
+            "green": 0.754
+          },
+          "darkColor": {
+            "red": 0.371,
+            "alpha": 1,
+            "blue": 0.371,
+            "green": 0.371
+          }
+        },
+        "presetCredit": {
+          "name": "Oreo",
+          "creator": "Chimera Gaming",
+          "source": "https://github.com/ChimeraGaming/Paperback-Theme-Editor-UI/issues/2"
+        },
+        "accent": {
+          "lightColor": {
+            "red": 0.9607843137254902,
+            "alpha": 1,
+            "blue": 0.9490196078431372,
+            "green": 0.9607843137254902
+          },
+          "darkColor": {
+            "red": 0.9607843137254902,
+            "alpha": 1,
+            "blue": 0.9490196078431372,
+            "green": 0.9607843137254902
+          }
+        },
+        "primaryText": {
+          "lightColor": {
+            "red": 0.09803921568627451,
+            "alpha": 1,
+            "blue": 0.09019607843137255,
+            "green": 0.08627450980392157
+          },
+          "darkColor": {
+            "red": 0.09803921568627451,
+            "alpha": 1,
+            "blue": 0.09019607843137255,
+            "green": 0.08627450980392157
+          }
+        },
+        "foreground": {
+          "lightColor": {
+            "red": 0.10980392156862745,
+            "alpha": 1,
+            "blue": 0.10196078431372549,
+            "green": 0.09411764705882353
+          },
+          "darkColor": {
+            "red": 0.10980392156862745,
+            "alpha": 1,
+            "blue": 0.10196078431372549,
+            "green": 0.09411764705882353
+          }
+        },
+        "background": {
+          "lightColor": {
+            "red": 0.050980392156862744,
+            "alpha": 1,
+            "blue": 0.047058823529411764,
+            "green": 0.043137254901960784
+          },
+          "darkColor": {
+            "red": 0.050980392156862744,
+            "alpha": 1,
+            "blue": 0.047058823529411764,
+            "green": 0.043137254901960784
+          }
+        },
+        "overlay": {
+          "lightColor": {
+            "red": 0,
+            "alpha": 0.35,
+            "blue": 0,
+            "green": 0
+          },
+          "darkColor": {
+            "red": 0,
+            "alpha": 0.35,
+            "blue": 0,
+            "green": 0
+          }
+        },
+        "separator": {
+          "lightColor": {
+            "red": 0.2235294117647059,
+            "alpha": 1,
+            "blue": 0.20784313725490197,
+            "green": 0.19607843137254902
+          },
+          "darkColor": {
+            "red": 0.2235294117647059,
+            "alpha": 1,
+            "blue": 0.20784313725490197,
+            "green": 0.19607843137254902
+          }
+        },
+        "text": {
+          "lightColor": {
+            "red": 0.9803921568627451,
+            "alpha": 1,
+            "blue": 0.9725490196078431,
+            "green": 0.9803921568627451
+          },
+          "darkColor": {
+            "red": 0.9803921568627451,
+            "alpha": 1,
+            "blue": 0.9725490196078431,
+            "green": 0.9803921568627451
+          }
+        },
+        "textSecondary": {
+          "lightColor": {
+            "red": 0.7764705882352941,
+            "alpha": 1,
+            "blue": 0.7607843137254902,
+            "green": 0.7490196078431373
+          },
+          "darkColor": {
+            "red": 0.7764705882352941,
+            "alpha": 1,
+            "blue": 0.7607843137254902,
+            "green": 0.7490196078431373
+          }
+        },
+        "secondary": {
+          "lightColor": {
+            "red": 0.1607843137254902,
+            "alpha": 1,
+            "blue": 0.14901960784313725,
+            "green": 0.13725490196078433
+          },
+          "darkColor": {
+            "red": 0.1607843137254902,
+            "alpha": 1,
+            "blue": 0.14901960784313725,
+            "green": 0.13725490196078433
+          }
+        },
+        "secondaryText": {
+          "lightColor": {
+            "red": 0.9607843137254902,
+            "alpha": 1,
+            "blue": 0.9490196078431372,
+            "green": 0.9607843137254902
+          },
+          "darkColor": {
+            "red": 0.9607843137254902,
+            "alpha": 1,
+            "blue": 0.9490196078431372,
+            "green": 0.9607843137254902
+          }
+        },
+        "primary": {
+          "lightColor": {
+            "red": 0.9607843137254902,
+            "alpha": 1,
+            "blue": 0.9490196078431372,
+            "green": 0.9607843137254902
+          },
+          "darkColor": {
+            "red": 0.9607843137254902,
+            "alpha": 1,
+            "blue": 0.9490196078431372,
+            "green": 0.9607843137254902
+          }
+        }
+      }
+    }
+  ]
+}
