@@ -2,7 +2,7 @@ import { newTheme } from './new-theme.js';
 import { submissionDraft } from './submission-draft.js';
 import { apiRoot, parseSubmission } from './submissions.js';
 import { preparePreset } from './presets.js';
-import { roles, modes, parseTheme, colorHex, setHex, setAlpha, colorCss } from './theme.js';
+import { roles, modes, parseTheme, colorHex, setThemeColor, colorCss } from './theme.js';
 import { previewMarkup } from './preview.js';
 import { devices, fitDevice, tabletComparisonScale } from './devices.js';
 import { createThemeFile, canShareFile, shareThemeFile, downloadThemeFile } from './files.js';
@@ -116,15 +116,15 @@ function buildFields() {
       row.querySelector('.field-error').textContent = [...errors.values()].join(' ');
       updateExportState();
     }
-    hex.addEventListener('input', () => edit(hex, () => { setHex(color, hex.value); picker.value = colorHex(color); }));
-    alpha.addEventListener('input', () => edit(alpha, () => setAlpha(color, alpha.value)));
+    hex.addEventListener('input', () => edit(hex, () => { setThemeColor(theme, key, mode, 'hex', hex.value, $('#apply-both').checked); picker.value = colorHex(color); }));
+    alpha.addEventListener('input', () => edit(alpha, () => setThemeColor(theme, key, mode, 'alpha', alpha.value, $('#apply-both').checked)));
     opacity.addEventListener('change', () => {
       alpha.hidden = opacity.value !== 'custom';
       if (opacity.value === 'custom') { alpha.focus(); return; }
       alpha.value = opacity.value;
-      edit(alpha, () => setAlpha(color, opacity.value));
+      edit(alpha, () => setThemeColor(theme, key, mode, 'alpha', opacity.value, $('#apply-both').checked));
     });
-    picker.addEventListener('input', () => edit(hex, () => { setHex(color, picker.value); hex.value = colorHex(color); }));
+    picker.addEventListener('input', () => edit(hex, () => { setThemeColor(theme, key, mode, 'hex', picker.value, $('#apply-both').checked); hex.value = colorHex(color); }));
     row.addEventListener('focusin', () => selectRole(key));
     $('#color-fields').append(row);
   }

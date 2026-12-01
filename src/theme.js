@@ -108,6 +108,25 @@ export function setAlpha(color, text) {
   color.alpha = Number(text);
 }
 
+// Apply only the edited channels so other opacity, precision, and metadata stay intact.
+export function setThemeColor(theme, key, mode, field, value, applyBoth = false) {
+  if (!roles.some(([role]) => role === key) || !modes.includes(mode)) {
+    throw new Error('Choose a supported color and appearance.');
+  }
+  const setter = field === 'hex' ? setHex : field === 'alpha' ? setAlpha : null;
+  if (!setter) throw new Error('Choose a color or opacity value.');
+  const targets = (applyBoth ? modes : [mode]).map(appearance => {
+    const color = theme[key][appearance];
+    return { color, edited: { ...color } };
+  });
+  // Prepare both edits first. An incomplete value must not update either one.
+  for (const target of targets) setter(target.edited, value);
+  const editedChannels = field === 'hex' ? ['red', 'green', 'blue'] : ['alpha'];
+  for (const { color, edited } of targets) {
+    for (const channel of editedChannels) color[channel] = edited[channel];
+  }
+}
+
 export function colorCss(color) {
   return `rgb(${color.red * 255} ${color.green * 255} ${color.blue * 255} / ${color.alpha})`;
 }

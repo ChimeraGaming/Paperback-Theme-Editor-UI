@@ -1968,3 +1968,19 @@ footer .format-notes  {
 .pending-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .75rem; }
 .pending-actions > * { min-height: 44px; display: inline-flex; align-items: center; }
 .presets-panel > p:empty { display: none; }
+
+/* ==============================
+   LINKED APPEARANCE EDITS
+   ============================== */
+
+.apply-both-control {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5rem;
+  min-height: 44px;
+  margin: .25rem auto;
+  cursor: pointer;
+}
+
+.apply-both-control input { flex: none; }

@@ -47,6 +47,8 @@
         </button>
         <button data-mode="darkColor" aria-pressed="false">Dark</button>
       </div>
+      <label class="apply-both-control" for="apply-both"><input id="apply-both" type="checkbox" checked aria-describedby="apply-both-help"> Apply to both light/dark themes</label>
+      <p id="apply-both-help" class="panel-note">Edits update both appearances. Uncheck to edit them separately. Existing colors stay unchanged until edited.</p>
       <p class="panel-note">Both appearances are included in your export. Hex edits use 8-bit RGB; untouched imported values keep their full precision.</p>
       <p id="opacity-help" class="panel-note">Opacity uses decimals: 0 = 0% (invisible), 0.5 = 50%, and 1 = 100% (solid). For a custom value, enter 0.25 for 25%.</p>
       <div id="color-fields"></div>
