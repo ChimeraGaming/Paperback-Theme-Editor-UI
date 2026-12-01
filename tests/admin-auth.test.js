@@ -90,7 +90,7 @@ test('cancelled encryption cannot write a stored token', async () => {
 test('network and storage failures do not open an authenticated session', async () => {
   const saved = storage();
   const offline = new AdminAccess({ storage: saved, request: async () => { throw new Error('offline'); } });
-  await assert.rejects(() => offline.remember(password, dummyToken), /connect/);
+  await assert.rejects(() => offline.remember(password, dummyToken), /reach/);
   assert.equal(offline.token, '');
   const full = new AdminAccess({ request: verified, storage: { ...saved, setItem() { throw new Error('quota'); } } });
   await assert.rejects(() => full.remember(password, dummyToken), /save/);
@@ -108,4 +108,15 @@ test('cancellation between verification and login completion cannot restore acce
     } }) });
   await assert.rejects(() => access.login('Admin', password), /cancelled/);
   assert.equal(access.token, '');
+});
+
+test('GitHub verification calls the request without using AdminAccess as its receiver', async () => {
+  const saved = storage();
+  const access = new AdminAccess({ storage: saved, request: async function (url) {
+    assert.equal(this, undefined, 'Native browser fetch rejects an AdminAccess receiver');
+    assert.equal(url, 'https://api.github.com/user');
+    return verified();
+  } });
+  await access.remember(password, dummyToken);
+  assert.equal(access.token, dummyToken);
 });

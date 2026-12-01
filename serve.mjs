@@ -14,6 +14,7 @@ const files = new Map([
   ['/src/submissions.js', ['src/submissions.js', 'text/javascript']],
   ['/src/pending.js', ['src/pending.js', 'text/javascript']],
   ['/src/saved-login.js', ['src/saved-login.js', 'text/javascript']],
+  ['/src/github-connection.js', ['src/github-connection.js', 'text/javascript']],
   ['/src/admin-auth.js', ['src/admin-auth.js', 'text/javascript']],
   ['/src/admin.js', ['src/admin.js', 'text/javascript']],
   ['/presets/community.json', ['presets/community.json', 'application/json']],
@@ -51,7 +52,7 @@ const server = createServer(async (request, response) => {
       'Cache-Control': 'no-store',
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
-      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+      'Content-Security-Policy': "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
     });
     response.end(request.method === 'HEAD' ? undefined : body);
   } catch { response.writeHead(500); response.end('Could not read the requested file.'); }

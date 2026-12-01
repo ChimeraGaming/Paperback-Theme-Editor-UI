@@ -21,13 +21,19 @@
     <form id="admin-setup-form" hidden>
       <h3>Remember this device</h3>
       <p>Set up Admin once on this browser. Enter a repository-scoped GitHub token with Issues read and write permission, then choose a private password.</p>
-      <label for="setup-token">GitHub token<input id="setup-token" type="password" autocomplete="off" spellcheck="false" required></label>
+      <label for="setup-token">GitHub token<input id="setup-token" aria-describedby="local-login-status" type="password" autocomplete="off" spellcheck="false" required></label>
       <label for="setup-password">Choose Admin password<input id="setup-password" type="password" autocomplete="new-password" minlength="12" maxlength="256" aria-describedby="saved-login-help" required></label>
       <label for="setup-confirm">Confirm password<input id="setup-confirm" type="password" autocomplete="new-password" minlength="12" maxlength="256" required></label>
       <button id="save-device-login" type="submit">Save login on this device</button>
     </form>
     <p id="local-login-status" role="status"></p>
     <p id="saved-login-help">Use a private password with at least 12 characters. Your GitHub token is saved encrypted in this browser, not in the site files. Next time, log in as Admin with this password.</p>
+    <details id="github-connection-help">
+      <summary>Connection help</summary>
+      <button id="check-github" type="button">Check GitHub connection</button>
+      <p id="github-connection-status" role="status"></p>
+      <p><a href="https://api.github.com/" target="_blank" rel="noopener noreferrer">Open connection test</a></p>
+    </details>
     <button id="forget-device" type="button" hidden>Forget this device</button>
     <noscript>Enable JavaScript to use the saved Admin login.</noscript>
   </section>

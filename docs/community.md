@@ -71,3 +71,22 @@ repository code, not contributor branches, attachments, or issue text.
 
 The owner handles uploading and enabling this workflow. No workflow has been
 activated or tested against the live repository as part of local development.
+
+## Connection problems
+
+Connection help on the login page includes a token-free GitHub API check.
+A normal invalid or expired token produces HTTP 401. A connection failure means
+no readable response reached the app; it can also be caused by network filtering
+or a browser extension. Broken token pastes are checked separately before sending.
+Setup keeps masked fields filled after a failed attempt, so retrying does not
+require copying everything again. Credentials are cleared on success or logout.
+The connection check never sends the token, and no third-party proxy is used.
+
+The local development server allows API connections only to itself and
+`https://api.github.com` in its security policy. Older local server versions
+allowed only same-site requests, which blocked both the queue and token setup.
+Restart the development server after updating `serve.mjs`.
+
+The login request keeps the browser fetch calling context intact. Earlier
+versions invoked fetch as an AdminAccess method, causing a browser Illegal
+invocation error that was incorrectly reported as a connection problem.

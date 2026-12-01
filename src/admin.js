@@ -1,3 +1,4 @@
+import { checkGitHubConnection, requestGitHub } from './github-connection.js';
 import { AdminAccess } from './admin-auth.js';
 import { hasSavedAdmin } from './saved-login.js';
 import { apiRoot, repository, maintainer, parseSubmission, submissionDigest, approvalCommand } from './submissions.js';
@@ -26,7 +27,7 @@ function actions() {
 
 async function github(path, options = {}) {
   const credential = access.token;
-  const response = await fetch(`https://api.github.com${path}`, {
+  const response = await requestGitHub(`https://api.github.com${path}`, {
     ...options,
     cache: 'no-store',
     headers: { Accept: 'application/vnd.github+json',
@@ -198,7 +199,6 @@ $('#admin-setup-form').addEventListener('submit', async event => {
   const password = $('#setup-password').value;
   const confirmation = $('#setup-confirm').value;
   const candidate = $('#setup-token').value;
-  clearSecretFields();
   if (password !== confirmation) {
     $('#local-login-status').textContent = 'The passwords do not match. Enter the setup details again.';
     return;
@@ -214,9 +214,13 @@ $('#admin-setup-form').addEventListener('submit', async event => {
     const user = await access.remember(password, candidate);
     if (attempt !== loginAttempt) return;
     $('#local-login-status').textContent = '';
+    clearSecretFields();
     await openPortal(user);
   } catch (error) {
-    if (attempt === loginAttempt) $('#local-login-status').textContent = error.message;
+    if (attempt === loginAttempt) {
+      $('#local-login-status').textContent = error.message;
+      if (error.code === 'network' || error.code === 'timeout') $('#github-connection-help').open = true;
+    }
   } finally { if (attempt === loginAttempt) setAuthBusy(false); }
 });
 
@@ -233,9 +237,13 @@ $('#local-login-form').addEventListener('submit', async event => {
     const user = await access.login(username, password);
     if (attempt !== loginAttempt) return;
     $('#local-login-status').textContent = '';
+    clearSecretFields();
     await openPortal(user);
   } catch (error) {
-    if (attempt === loginAttempt) $('#local-login-status').textContent = error.message;
+    if (attempt === loginAttempt) {
+      $('#local-login-status').textContent = error.message;
+      if (error.code === 'network' || error.code === 'timeout') $('#github-connection-help').open = true;
+    }
   } finally { if (attempt === loginAttempt) setAuthBusy(false); }
 });
 
@@ -255,3 +263,13 @@ $('#local-logout').addEventListener('click', () => lockPortal());
 window.addEventListener('pagehide', () => lockPortal());
 window.addEventListener('pageshow', event => { if (event.persisted) lockPortal(); });
 showLogin();
+
+$('#check-github').addEventListener('click', async () => {
+  const button = $('#check-github');
+  button.disabled = true;
+  $('#github-connection-status').textContent = 'Checking the GitHub API without sending a token...';
+  try { $('#github-connection-status').textContent = await checkGitHubConnection(); }
+  catch (error) { $('#github-connection-status').textContent = error.message
+    + ' Try the connection-test link in this browser. If it fails too, check your network or browser request-blocking settings.'; }
+  finally { button.disabled = false; }
+});
