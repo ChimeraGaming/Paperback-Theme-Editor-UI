@@ -83,3 +83,15 @@ test('approval workflow rejects non-owner events, other repositories and pull re
     assert.throws(() => parseApprovalEvent(invalid, event.repository.full_name));
   }
 });
+
+test('queue refresh bypasses cached empty responses', async () => {
+  let requestUrl;
+  let requestOptions;
+  const result = await pendingIssues(async (url, options) => {
+    requestUrl = new URL(url); requestOptions = options;
+    return { ok: true, json: async () => [fixture()] };
+  });
+  assert.equal(result.length, 1);
+  assert.ok(requestUrl.searchParams.has('_refresh'));
+  assert.equal(requestOptions.cache, 'no-store');
+});

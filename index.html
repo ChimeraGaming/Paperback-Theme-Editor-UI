@@ -21,6 +21,7 @@
       <label class="name-field" for="theme-name">File name <input id="theme-name" value="My theme" maxlength="80" autocomplete="off"></label>
       <div class="file-bar" aria-label="Theme files">
         <div class="actions">
+          <button id="new-theme" disabled>New theme</button>
           <button id="import" disabled>Import theme</button>
           <button id="save" disabled>Save draft</button>
           <button id="export" class="primary" disabled>Export .pbcolors</button>
@@ -29,7 +30,8 @@
         </div>
         <input id="file" type="file" hidden>
       </div>
-      <details class="transfer-help"><summary>Using themes on iPhone or iPad</summary>
+      <details class="transfer-help"><summary>Theme files and starting fresh</summary>
+        <p>New theme starts both appearances with neutral colors and no preset credit. Editing a preset keeps its other appearance and source credits until you replace them.</p>
         <p>Export opens the share sheet when file sharing is supported. Choose Paperback if it appears, or Save to Files. Choose Download file if you prefer a download. If sharing is unavailable, Export downloads the file instead.</p>
         <p>In Safari, open Downloads to find your file. In Files, locate the .pbcolors file, touch and hold it, then choose Share. Look for Paperback, including under More. If it is not listed, use Paperback's theme import option if your version provides one. Keep the .pbcolors extension.</p>
         <p>To edit a saved theme here, choose Import theme and browse to the file. A saved draft is browser storage, not a file in Files.</p>

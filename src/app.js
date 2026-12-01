@@ -1,3 +1,4 @@
+import { newTheme } from './new-theme.js';
 import { submissionDraft } from './submission-draft.js';
 import { apiRoot, parseSubmission } from './submissions.js';
 import { preparePreset } from './presets.js';
@@ -216,6 +217,26 @@ function markPreview() {
    IMPORT, EXPORT, AND DRAFTS
    ============================== */
 
+function clearPresetSelection() {
+  $('#preset-choice').value = '';
+  $('#preset-credit').replaceChildren();
+  $('#preset-adjustments').textContent = 'Choose a preset to see any adjustments.';
+}
+
+$('#new-theme').addEventListener('click', () => {
+  if (!canReplace()) return;
+  theme = newTheme();
+  invalid.clear();
+  changed = false;
+  $('#theme-name').value = 'My theme';
+  clearPresetSelection();
+  buildFields();
+  renderPreview();
+  updateExportState();
+  saveDraft();
+  if (draftSaved) status('New theme started. Both appearances use neutral colors, with no preset credit. Draft saved in this browser.');
+});
+
 $('#import').addEventListener('click', () => { $('#file').value = ''; $('#file').click(); });
 $('#file').addEventListener('change', async event => {
   const file = event.target.files[0];
@@ -225,6 +246,7 @@ $('#file').addEventListener('change', async event => {
     const imported = parseTheme(await file.text());
     if (!canReplace()) return;
     theme = imported;
+    clearPresetSelection();
     invalid.clear();
     $('#theme-name').value = file.name.replace(/\.(pbcolors|json)$/i, '');
     changed = false;
@@ -265,6 +287,7 @@ $('#theme-name').addEventListener('input', () => { if (theme) recordChange(); })
 $('#reset').addEventListener('click', () => {
   if (!canReplace()) return;
   theme = structuredClone(starter);
+  clearPresetSelection();
   $('#theme-name').value = 'My theme';
   invalid.clear();
   changed = false;
@@ -335,6 +358,7 @@ async function start() {
     if (!response.ok) throw new Error('The starter theme could not be loaded.');
     starter = parseTheme(await response.text());
     theme = structuredClone(starter);
+  clearPresetSelection();
     let message = 'Ready. Changes are saved in this browser. Export to keep a separate copy.';
     try {
       const saved = localStorage.getItem(draftKey);
@@ -350,7 +374,7 @@ async function start() {
     }
     buildFields();
     renderPreview();
-    ['import', 'export', 'download', 'save', 'reset', 'submit-theme'].forEach(id => { $(`#${id}`).disabled = false; });
+    ['new-theme', 'import', 'export', 'download', 'save', 'reset', 'submit-theme'].forEach(id => { $(`#${id}`).disabled = false; });
     $('#download').hidden = !canShareFile(createThemeFile(theme, $('#theme-name').value));
     status(message);
   } catch (error) { status(`${error.message} Reload the page. If it still fails, check the setup instructions in the README.`, true); }

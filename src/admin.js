@@ -1,3 +1,5 @@
+import { AdminAccess } from './admin-auth.js';
+import { hasSavedAdmin } from './saved-login.js';
 import { apiRoot, repository, maintainer, parseSubmission, submissionDigest, approvalCommand } from './submissions.js';
 import { pendingIssues } from './pending.js';
 import { previewMarkup } from './preview.js';
@@ -8,7 +10,9 @@ import { roles, colorCss } from './theme.js';
    ============================== */
 
 const $ = selector => document.querySelector(selector);
-let token = '';
+const access = new AdminAccess();
+let loginAttempt = 0;
+let authBusy = false;
 let reviewed;
 let digest;
 let valid = false;
@@ -16,17 +20,22 @@ let busy = false;
 
 function message(text) { $('#review-status').textContent = text; }
 function actions() {
-  $('#approve-theme').disabled = !token || !valid || busy;
-  $('#reject-theme').disabled = !token || !reviewed || busy;
+  $('#approve-theme').disabled = !access.token || !valid || busy;
+  $('#reject-theme').disabled = !access.token || !reviewed || busy;
 }
 
 async function github(path, options = {}) {
+  const credential = access.token;
   const response = await fetch(`https://api.github.com${path}`, {
     ...options,
+    cache: 'no-store',
     headers: { Accept: 'application/vnd.github+json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(credential ? { Authorization: `Bearer ${credential}` } : {}),
       ...(options.body ? { 'Content-Type': 'application/json' } : {}) }
   });
+  if (response.status === 401 && credential && credential === access.token) {
+    lockPortal('GitHub access expired. Forget this device and set it up with a new token.');
+  }
   if (!response.ok) throw new Error(`GitHub request failed (${response.status}). Check access and try again.`);
   return response.status === 204 ? null : response.json();
 }
@@ -97,29 +106,13 @@ async function refresh() {
   $('#refresh-review').disabled = false;
 }
 
-$('#admin-connect').addEventListener('click', async () => {
-  token = $('#admin-token').value.trim();
-  $('#admin-token').value = '';
-  valid = false; actions();
-  try {
-    if (!token) throw new Error('Enter a GitHub token.');
-    const user = await github('/user');
-    if (user.login.toLowerCase() !== maintainer.toLowerCase()) throw new Error('Only the maintainer account can approve submissions.');
-    $('#admin-identity').textContent = `Signed in as ${user.login}.`;
-    if (reviewed) await review(reviewed.number);
-  } catch (error) { token = ''; $('#admin-identity').textContent = error.message; }
-  actions();
-});
-$('#admin-disconnect').addEventListener('click', () => {
-  token = ''; $('#admin-token').value = '';
-  $('#admin-identity').textContent = 'Not signed in.'; actions();
-});
-
 async function decide(approve) {
-  if (busy || !token || !reviewed || (approve && !valid)) return;
+  if (busy || !access.token || !reviewed || (approve && !valid)) return;
   busy = true; actions();
+  const generation = access.generation;
   try {
     const latest = await github(`/repos/${repository}/issues/${reviewed.number}`);
+    if (!access.token || access.generation !== generation) return;
     if (latest.state !== 'open' || await submissionDigest(latest) !== digest) {
       await review(reviewed.number);
       throw new Error('The submission changed. Review it again before deciding.');
@@ -127,12 +120,14 @@ async function decide(approve) {
     if (approve) {
       parseSubmission(latest);
       if (!window.confirm('Approve this theme for the public collection? GitHub Actions will validate and add this reviewed version.')) return;
+      if (!access.token || access.generation !== generation) return;
       await github(`/repos/${repository}/issues/${reviewed.number}/comments`, {
         method: 'POST', body: JSON.stringify({ body: approvalCommand(digest) })
       });
       message('Approval requested. Check the GitHub workflow result. The theme stays pending until it is added successfully.');
     } else {
       if (!window.confirm('Reject and close this submission? It will not be added to the collection.')) return;
+      if (!access.token || access.generation !== generation) return;
       await github(`/repos/${repository}/issues/${reviewed.number}`, {
         method: 'PATCH', body: JSON.stringify({ state: 'closed', state_reason: 'not_planned' })
       });
@@ -147,5 +142,116 @@ $('#review-choice').addEventListener('change', () => review($('#review-choice').
 $('#refresh-review').addEventListener('click', refresh);
 $('#approve-theme').addEventListener('click', () => decide(true));
 $('#reject-theme').addEventListener('click', () => decide(false));
-window.addEventListener('pagehide', () => { token = ''; });
-refresh();
+
+/* ==============================
+   SAVED DEVICE SIGN-IN
+   ============================== */
+
+function clearSecretFields() {
+  for (const id of ['local-password', 'setup-token', 'setup-password', 'setup-confirm']) $(`#${id}`).value = '';
+}
+
+function setAuthBusy(value) {
+  authBusy = value;
+  $('#local-login-button').disabled = value;
+  $('#save-device-login').disabled = value;
+}
+
+function showLogin() {
+  $('#portal-content').hidden = true;
+  $('#local-login').hidden = false;
+  try {
+    const saved = hasSavedAdmin();
+    $('#local-login-form').hidden = !saved;
+    $('#admin-setup-form').hidden = saved;
+    $('#forget-device').hidden = !saved;
+  } catch {
+    $('#local-login-form').hidden = true;
+    $('#admin-setup-form').hidden = false;
+    $('#forget-device').hidden = false;
+    $('#local-login-status').textContent = 'Browser storage is unavailable. Allow storage for this site to save an Admin login.';
+  }
+}
+
+function lockPortal(text = '') {
+  loginAttempt++;
+  access.cancel();
+  clearSecretFields();
+  setAuthBusy(false);
+  $('#admin-identity').textContent = 'Not signed in.';
+  $('#local-login-status').textContent = text;
+  actions();
+  showLogin();
+}
+
+async function openPortal(user) {
+  $('#local-login').hidden = true;
+  $('#portal-content').hidden = false;
+  $('#admin-identity').textContent = `Signed in as ${user.login}.`;
+  $('#refresh-review').focus();
+  await refresh();
+}
+
+$('#admin-setup-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (authBusy) return;
+  const password = $('#setup-password').value;
+  const confirmation = $('#setup-confirm').value;
+  const candidate = $('#setup-token').value;
+  clearSecretFields();
+  if (password !== confirmation) {
+    $('#local-login-status').textContent = 'The passwords do not match. Enter the setup details again.';
+    return;
+  }
+  if (password.trim().length < 12 || password.length > 256) {
+    $('#local-login-status').textContent = 'Choose a private password with 12 to 256 characters.';
+    return;
+  }
+  const attempt = ++loginAttempt;
+  setAuthBusy(true);
+  $('#local-login-status').textContent = 'Checking GitHub access and saving an encrypted login...';
+  try {
+    const user = await access.remember(password, candidate);
+    if (attempt !== loginAttempt) return;
+    $('#local-login-status').textContent = '';
+    await openPortal(user);
+  } catch (error) {
+    if (attempt === loginAttempt) $('#local-login-status').textContent = error.message;
+  } finally { if (attempt === loginAttempt) setAuthBusy(false); }
+});
+
+$('#local-login-form').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (authBusy) return;
+  const username = $('#local-username').value;
+  const password = $('#local-password').value;
+  clearSecretFields();
+  const attempt = ++loginAttempt;
+  setAuthBusy(true);
+  $('#local-login-status').textContent = 'Unlocking Admin and checking GitHub access...';
+  try {
+    const user = await access.login(username, password);
+    if (attempt !== loginAttempt) return;
+    $('#local-login-status').textContent = '';
+    await openPortal(user);
+  } catch (error) {
+    if (attempt === loginAttempt) $('#local-login-status').textContent = error.message;
+  } finally { if (attempt === loginAttempt) setAuthBusy(false); }
+});
+
+function forgetDevice() {
+  if (!window.confirm('Remove the saved Admin login from this browser? You will need a GitHub token to set it up again.')) return;
+  lockPortal();
+  try {
+    access.forget();
+    showLogin();
+    $('#local-login-status').textContent = 'Saved login removed. Your theme drafts are unchanged.';
+  } catch { $('#local-login-status').textContent = 'The saved login could not be removed. Check browser storage settings.'; }
+}
+
+$('#forget-device').addEventListener('click', forgetDevice);
+$('#forget-portal').addEventListener('click', forgetDevice);
+$('#local-logout').addEventListener('click', () => lockPortal());
+window.addEventListener('pagehide', () => lockPortal());
+window.addEventListener('pageshow', event => { if (event.persisted) lockPortal(); });
+showLogin();

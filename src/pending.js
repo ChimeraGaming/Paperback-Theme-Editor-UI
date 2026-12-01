@@ -6,11 +6,12 @@ import { apiRoot } from './submissions.js';
 
 export async function pendingIssues(request = fetch) {
   const issues = [];
+  const refreshId = Date.now();
   for (let page = 1; page <= 10; page++) {
     let response;
     try {
-      response = await request(`${apiRoot}/issues?state=open&per_page=100&page=${page}`, {
-        headers: { Accept: 'application/vnd.github+json' }
+      response = await request(`${apiRoot}/issues?state=open&per_page=100&page=${page}&_refresh=${refreshId}`, {
+        headers: { Accept: 'application/vnd.github+json' }, cache: 'no-store'
       });
     } catch { throw new Error('Could not connect to GitHub. Check your connection and refresh submissions.'); }
     if (!response.ok) throw new Error(response.status === 403 || response.status === 429

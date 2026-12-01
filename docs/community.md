@@ -21,18 +21,42 @@ deployment after approval. A commit made with GITHUB_TOKEN does not trigger
 another push workflow. A successful approval means the catalog was updated,
 not that the latest site build has finished.
 
+## Set up Admin once per browser
+
+1. Open Admin Portal. A browser without saved access shows Remember this device.
+2. Create a short-lived fine-grained GitHub token for this repository, with Issues
+   read/write permission, using the ChimeraGaming account. Paste it into setup.
+3. Choose and confirm a private password of at least 12 characters. This replaces
+   the old built-in screen password; it is not written into the source files.
+4. Choose Save login on this device. The portal verifies the token's GitHub account
+   before saving it encrypted in this browser.
+
+On later visits, enter **Admin** and your chosen password. You do not need to
+paste the token again unless it expires, is revoked, you clear browser data, or
+you use a different browser/site address. Use Forget this device to remove the
+saved credential and repeat setup. Theme drafts are left alone.
+
+The token is encrypted with AES-GCM using a random salt and IV. The key comes
+from your password with PBKDF2-SHA-256 (600,000 iterations). Only the encrypted
+record is saved in browser storage; passwords and plaintext tokens are not.
+The unlocked token stays in memory and is sent only to GitHub. Log out, refresh,
+or leaving the page clears the unlocked session. An unfinished sign-in cannot
+restore access after logging out or forgetting the saved login.
+
+Use a trusted personal browser and a private password. Encryption does not
+protect a token while the portal is unlocked or from malicious code running
+on the same site. The public site and repository contain no admin credential.
+
 ## Review and approve
 
-1. Open Admin Portal and choose a submission.
+1. Log in as Admin and choose a pending submission. The token's GitHub identity
+   is checked on every login; only ChimeraGaming may approve or reject.
 2. Check its light and dark previews, credit, source, and permission statements.
    Use Review all screens in the editor for Home, Library, Search, details, and
    Settings. This uses a separate tab and asks before replacing an edited draft.
-3. Create a short-lived fine-grained GitHub token restricted to this repository,
-   with Issues read/write permission. Sign in with the ChimeraGaming account.
-   The token stays in memory and is sent only to GitHub. Sign out when finished.
-4. Choose Approve theme and confirm. The portal posts an approval fingerprint
+3. Choose Approve theme and confirm. The portal posts an approval fingerprint
    to the issue. It does not write source files directly.
-5. Check the Approve community theme run in Actions. It validates the fields and
+4. Check the Approve community theme run in Actions. It validates the fields and
    exact reviewed content, adds `presets/community.json`, and closes the issue.
    If a submission changes after review, approval fails and it must be reviewed again.
 
