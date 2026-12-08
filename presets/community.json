@@ -279,6 +279,300 @@
           }
         }
       }
+    },
+    {
+      "name": "Gum Bubble (teal and pink)",
+      "creator": "aelo",
+      "description": "Palette submitted from Paperback Theme Editor UI. See the theme JSON for any retained source metadata and credits.",
+      "source": "https://github.com/ChimeraGaming/Paperback-Theme-Editor-UI/issues/3",
+      "issue": 3,
+      "theme": {
+        "border": {
+          "darkColor": {
+            "red": 0.71,
+            "green": 1,
+            "blue": 0.9275,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.71,
+            "green": 1,
+            "blue": 0.9275,
+            "alpha": 1
+          }
+        },
+        "foreground": {
+          "darkColor": {
+            "red": 0.1056,
+            "green": 0.1144,
+            "blue": 0.1122,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.52,
+            "green": 0.88,
+            "blue": 0.79,
+            "alpha": 0.3
+          }
+        },
+        "tertiaryText": {
+          "darkColor": {
+            "red": 0.783333,
+            "green": 0.7,
+            "blue": 0.9,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.3955,
+            "green": 0.273,
+            "blue": 0.567,
+            "alpha": 1
+          }
+        },
+        "accent": {
+          "darkColor": {
+            "red": 0.80875,
+            "green": 0.68125,
+            "blue": 0.728,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.8470588235294118,
+            "green": 0.592156862745098,
+            "blue": 0.6862745098039216,
+            "alpha": 1
+          }
+        },
+        "primaryText": {
+          "darkColor": {
+            "red": 0.71,
+            "green": 1,
+            "blue": 0.9275,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.1056,
+            "green": 0.1144,
+            "blue": 0.1122,
+            "alpha": 1
+          }
+        },
+        "tertiary": {
+          "darkColor": {
+            "red": 0.7205,
+            "green": 0.623,
+            "blue": 0.857,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.7205,
+            "green": 0.623,
+            "blue": 0.857,
+            "alpha": 1
+          }
+        },
+        "text": {
+          "darkColor": {
+            "red": 0.71,
+            "green": 1,
+            "blue": 0.9275,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.087,
+            "green": 0.493,
+            "blue": 0.3915,
+            "alpha": 1
+          }
+        },
+        "textTertiary": {
+          "darkColor": {
+            "red": 0.7595,
+            "green": 0.8705,
+            "blue": 0.84275,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.7595,
+            "green": 0.8705,
+            "blue": 0.84275,
+            "alpha": 1
+          }
+        },
+        "alert": {
+          "darkColor": {
+            "red": 0.589,
+            "green": 0.171,
+            "blue": 0.324267,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.589,
+            "green": 0.171,
+            "blue": 0.324267,
+            "alpha": 1
+          }
+        },
+        "overlay": {
+          "darkColor": {
+            "red": 0.71,
+            "green": 1,
+            "blue": 0.9275,
+            "alpha": 0.15
+          },
+          "lightColor": {
+            "red": 0.71,
+            "green": 1,
+            "blue": 0.9275,
+            "alpha": 0.15
+          }
+        },
+        "primary": {
+          "darkColor": {
+            "red": 0.4277,
+            "green": 0.5123,
+            "blue": 0.49115,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.4277,
+            "green": 0.5123,
+            "blue": 0.49115,
+            "alpha": 1
+          }
+        },
+        "separator": {
+          "darkColor": {
+            "red": 0.7595,
+            "green": 0.8705,
+            "blue": 0.84275,
+            "alpha": 0.098
+          },
+          "lightColor": {
+            "red": 0.7595,
+            "green": 0.8705,
+            "blue": 0.84275,
+            "alpha": 0.098
+          }
+        },
+        "secondary": {
+          "darkColor": {
+            "red": 0.80875,
+            "green": 0.68125,
+            "blue": 0.728,
+            "alpha": 0.15
+          },
+          "lightColor": {
+            "red": 0.80875,
+            "green": 0.68125,
+            "blue": 0.728,
+            "alpha": 0.15
+          }
+        },
+        "textSecondary": {
+          "darkColor": {
+            "red": 0.80875,
+            "green": 0.68125,
+            "blue": 0.728,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.80875,
+            "green": 0.68125,
+            "blue": 0.728,
+            "alpha": 1
+          }
+        },
+        "alertText": {
+          "darkColor": {
+            "red": 0.71,
+            "green": 1,
+            "blue": 0.9275,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.71,
+            "green": 1,
+            "blue": 0.9275,
+            "alpha": 1
+          }
+        },
+        "warning": {
+          "darkColor": {
+            "red": 0.825,
+            "green": 0.413333,
+            "blue": 0.175,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.825,
+            "green": 0.413333,
+            "blue": 0.175,
+            "alpha": 1
+          }
+        },
+        "error": {
+          "darkColor": {
+            "red": 0.85975,
+            "green": 0.63025,
+            "blue": 0.6685,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.85975,
+            "green": 0.63025,
+            "blue": 0.6685,
+            "alpha": 1
+          }
+        },
+        "secondaryText": {
+          "darkColor": {
+            "red": 0.52,
+            "green": 0.88,
+            "blue": 0.79,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.435,
+            "green": 0.145,
+            "blue": 0.251333,
+            "alpha": 1
+          }
+        },
+        "success": {
+          "darkColor": {
+            "red": 0.7595,
+            "green": 0.8705,
+            "blue": 0.84275,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.7595,
+            "green": 0.8705,
+            "blue": 0.84275,
+            "alpha": 1
+          }
+        },
+        "background": {
+          "darkColor": {
+            "red": 0.018,
+            "green": 0.022,
+            "blue": 0.021,
+            "alpha": 1
+          },
+          "lightColor": {
+            "red": 0.4588235294117647,
+            "green": 0.4588235294117647,
+            "blue": 0.4588235294117647,
+            "alpha": 0
+          }
+        },
+        "presetCredit": {
+          "name": "Gum Bubble (teal and pink)",
+          "creator": "aelo",
+          "source": "https://github.com/ChimeraGaming/Paperback-Theme-Editor-UI/issues/3"
+        }
+      }
     }
   ]
 }
